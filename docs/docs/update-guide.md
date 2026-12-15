@@ -377,6 +377,18 @@ var session := await HSessions.create_session_async("Match", {bucket_id = "death
 | `HP2P.get_port_range()` returned a Dictionary with `result_code`, `port` and `max_additional_ports_to_try`, `0` on failure | Returns `HP2PPortRange` (`port`, `max_additional_ports_to_try`), `null` on failure, code in `HP2P.last_result` |
 | `HP2P.get_packet_queue_info()` returned a Dictionary with `result_code` and the six queue values, `0` on failure | Returns `HP2PPacketQueueInfo` (the same six fields), `null` on failure, code in `HP2P.last_result` |
 
+#### EOSGMultiplayerPeer sends large packets, checks ids and tells a denied client
+
+A 3.1 player and a 3.0.0 player can still play together: packets of up to 1164 bytes are sent as before. A 3.0.0 player ignores the larger packets a 3.1 player sends. See [Packet sizes and transfer modes](/docs/topics/multiplayer#packet-sizes-and-transfer-modes).
+
+| Before | After |
+| --- | --- |
+| A packet over 1164 bytes (an `@rpc` with a large argument, a large spawn or synchronizer update) failed with `Failed to send packet. Packet size exceeds limits.` and was never sent | Packets of up to 16 MiB are split and put together again on the other side. All parts must fit in EOS's outgoing packet queue (5 MiB by default, see `HP2P.set_packet_queue_size()`), otherwise the send fails with one error |
+| `create_client()` and `add_mesh_peer()` with a `remote_user_id` that isn't a product user id (`""`, `"bad"`) returned `OK`, and the client timed out about a minute later | Return `ERR_INVALID_PARAMETER` at once |
+| A client the host denied with `deny_connection_request()` stayed connecting for about 45 seconds | It fails to connect within about a second, and the host's `peer_connection_closed` is emitted for it with the reason `ClosedByLocalUser` |
+| `EOSGMultiplayerPeer does not support unreliable ordered` was printed for every `unreliable_ordered` packet | Printed once per run. The packets are sent reliable, as before |
+| `HMultiplayer.host_async()` on a busy ENet port printed the engine error `Couldn't create an ENet host.` | Only `HMultiplayer`'s own error is logged. The result is `NoConnection` as before |
+
 #### EOSGMultiplayerPeer rejects the local user's own id
 
 | Before | After |

@@ -133,6 +133,18 @@ godot --path . --eosg-transport=eos -- --player2
 
 The first copy finds no game and hosts one, and the second joins it. When both start at the same moment, both may host first, and `quick_join_async()` moves one of them into the other's game. On two devices, an anonymous login (`HAuth.login_anonymous_async()`) on each works too, as each device has its own device id.
 
+## Packet sizes and transfer modes
+
+A game that works on ENet sends the same packets on EOS, with these differences:
+
+- **Large packets.** EOS P2P carries at most 1170 bytes per packet. `EOSGMultiplayerPeer` splits anything larger into parts and puts them together again on the other side, so an `@rpc` with a large argument, a spawn with a lot of data or a `MultiplayerSynchronizer` update arrives whole, and reliable packets stay in order. A packet can be up to 16 MiB, as on ENet.
+- **The outgoing queue.** All parts of a packet are handed to EOS at once, and they must fit in its outgoing packet queue, which holds 5 MiB by default. A packet that doesn't fit prints one error (`Failed to send packet. Its ... bytes don't fit in the outgoing EOS P2P packet queue`) and none of it is sent. Send several MB in pieces over a few frames, or raise the limit first with `HP2P.set_packet_queue_size()` (see [P2P network settings](#p2p-network-settings)). On one machine, 5 MB took one to three seconds to leave the queue.
+- **Unreliable packets.** An unreliable packet over 1164 bytes is split too, and is lost when any one of its parts is lost, as on ENet. Keep packets you send every frame small.
+- **`unreliable_ordered`.** EOS P2P has no such mode. `EOSGMultiplayerPeer` sends these packets reliable, and prints `EOSGMultiplayerPeer does not support unreliable ordered` once per run. Use `unreliable` for state you send every frame.
+- **Players on 3.0.0.** A 3.1 player and a 3.0.0 player can still connect and exchange packets of up to 1164 bytes. The 3.0.0 player can't send larger packets and ignores the ones a 3.1 player sends.
+
+Godot's own limit for a `MultiplayerSynchronizer` is the same on both networks: the state of one node can be about 1350 bytes per update, and a larger one isn't sent (`Node states bigger than MTU will not be sent`).
+
 ## P2P network settings
 
 Over EOS, players connect peer to peer: directly when their routers allow it, and through Epic's relay servers otherwise. The `HP2P` autoload reads and changes how, for the whole game. The defaults suit most games; change them before hosting or joining.
@@ -154,7 +166,7 @@ HP2P.set_port_range(7777, 10)
 
 A failed call returns `false`, `HMultiplayer.last_result` (or `HP2P.last_result`) holds the `EOS.Result`, and `HPlatform.operation_failed` is emitted with the call's name (`"HMultiplayer.join_async"`). `join_failed` is also emitted whenever `join_async` or `quick_join_async` returns `false`, also when it was called during a game or cancelled. `ended` is only emitted for a game that emitted `hosted` or `joined`. Common results:
 
-- `EOS.Result.NoConnection` on ENet: the port was busy, the host name didn't resolve, or the host could not be reached.
+- `EOS.Result.NoConnection` on ENet: the port was busy, the host name didn't resolve, or the host could not be reached. `host_async()` checks the port first, so a busy port is logged by `HMultiplayer` only.
 - `EOS.Result.InvalidParameters` on ENet: the `join_async` address isn't a host name or IP address with an optional port from 1 to 65535, or the `port` setting is outside that range.
 - `EOS.Result.NoConnection` from `join_async` on EOS: the host has lost its connection to its lobby and was not back within `HMultiplayer.join_timeout` seconds. Its app may have just come back from the background; joining again a few seconds later can work.
 - `EOS.Result.InvalidUser` on EOS: no player is logged in.

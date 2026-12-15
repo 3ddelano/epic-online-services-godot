@@ -230,7 +230,9 @@ var err: Error = peer.create_server("GameSocket")
 if err == OK:
 	multiplayer.multiplayer_peer = peer
 [/codeblock]
-A client calls [method create_client] with the same socket name and the host's product user id, which it can read from the lobby ([member HLobby.owner_product_user_id]). Every method and signal of [code]MultiplayerPeer[/code] works as on any other peer, including [code]peer_connected[/code] and [code]peer_disconnected[/code] with Godot peer ids; the methods below map them to product user ids.</description>
+A client calls [method create_client] with the same socket name and the host's product user id, which it can read from the lobby ([member HLobby.owner_product_user_id]). Every method and signal of [code]MultiplayerPeer[/code] works as on any other peer, including [code]peer_connected[/code] and [code]peer_disconnected[/code] with Godot peer ids; the methods below map them to product user ids.
+Packets can be as large as on ENet. One of up to 1164 bytes goes out as a single EOS packet. A larger one, up to 16 MiB (16777216 bytes), is split into parts of 1158 bytes and put together again on the other side, so a large [code]@rpc[/code] argument or spawn arrives whole, and a reliable one in order with the packets around it. All parts are handed to EOS at once and must fit in its outgoing packet queue, 5 MiB by default: a packet that doesn't fit fails with one error and none of it is sent, so send less at a time or raise the limit with [code]HP2P.set_packet_queue_size()[/code]. A large unreliable packet is split the same way and is lost when one of its parts is lost, as on ENet. A player on 3.0.0 can't read split packets and ignores them.
+EOS P2P has no [code]unreliable_ordered[/code] mode: such packets are sent reliable, and a warning says so once.</description>
 	<methods>
 		<method name="accept_all_connection_requests">
 			<description>Accepts every waiting connection request.</description>
@@ -239,10 +241,10 @@ A client calls [method create_client] with the same socket name and the host's p
 			<description>Accepts the connection request from [param remote_user_id]. Does nothing when there is no such request.</description>
 		</method>
 		<method name="add_mesh_peer">
-			<description>Connects to [param remote_user_id] in a mesh started with [method create_mesh].</description>
+			<description>Connects to [param remote_user_id] in a mesh started with [method create_mesh]. Fails with [code]ERR_INVALID_PARAMETER[/code] when [param remote_user_id] isn't a product user id (32 hexadecimal characters) or is the local user's own id.</description>
 		</method>
 		<method name="create_client">
-			<description>Connects to the host whose product user id is [param remote_user_id] on the socket [param socket_id]. [code]peer_connected[/code] is emitted once the host answers. Fails with [code]ERR_INVALID_PARAMETER[/code] when [param remote_user_id] is the local user's own id.</description>
+			<description>Connects to the host whose product user id is [param remote_user_id] on the socket [param socket_id]. [code]peer_connected[/code] is emitted once the host answers. Fails with [code]ERR_INVALID_PARAMETER[/code] when [param remote_user_id] isn't a product user id (32 hexadecimal characters) or is the local user's own id. When the host denies the request, the peer fails to connect within about a second; when the host neither accepts nor denies it, or isn't hosting on that socket, the peer stays connecting until EOS gives up after about 45 seconds.</description>
 		</method>
 		<method name="create_mesh">
 			<description>Starts a mesh on the socket [param socket_id], where every player connects to every other one. Add the others with [method add_mesh_peer].</description>
@@ -254,7 +256,7 @@ A client calls [method create_client] with the same socket name and the host's p
 			<description>Denies every waiting connection request.</description>
 		</method>
 		<method name="deny_connection_request">
-			<description>Denies the connection request from [param remote_user_id].</description>
+			<description>Denies the connection request from [param remote_user_id] and closes the connection, so that player's peer fails to connect right away instead of waiting for a timeout. [signal peer_connection_closed] is emitted for it. Does nothing when there is no such request.</description>
 		</method>
 		<method name="get_active_mode">
 			<description>Whether the peer is a server, a client or a mesh, or [constant MODE_NONE] while it isn't started.</description>
@@ -273,7 +275,8 @@ A client calls [method create_client] with the same socket name and the host's p
 		</method>
 		<method name="get_peer_user_id">
 			<description>The product user id of the peer [param peer_id], or an empty String when it isn't connected.</description>
-		</method>
+)EOSGXML",
+    R"EOSGXML(		</method>
 		<method name="get_socket">
 			<description>The socket name the peer was started with.</description>
 		</method>
@@ -296,8 +299,7 @@ A client calls [method create_client] with the same socket name and the host's p
 			<description>When [param allow] is [code]true[/code] (the default), packets sent to a peer whose connection isn't open yet wait for it instead of being dropped.</description>
 		</method>
 		<method name="set_auto_accept_connection_requests">
-)EOSGXML",
-    R"EOSGXML(			<description>When [param enable] is [code]true[/code] (the default), connection requests are accepted as they arrive. When [code]false[/code], they wait in [method get_all_connection_requests] until the game accepts or denies them. [signal incoming_connection_request] is emitted for each request either way.</description>
+			<description>When [param enable] is [code]true[/code] (the default), connection requests are accepted as they arrive. When [code]false[/code], they wait in [method get_all_connection_requests] until the game accepts or denies them. [signal incoming_connection_request] is emitted for each request either way.</description>
 		</method>
 		<method name="set_is_polling">
 			<description>Turns the peer's polling for packets on or off. The peer turns it on when it starts and off when it closes.</description>
@@ -428,7 +430,8 @@ See [url=https://3ddelano.github.io/epic-online-services-godot/docs/api/presence
 </class>
 <class name="EOSGRequest" inherits="RefCounted">
 	<brief_description>An EOS call that completes later, returned by each async binding such as [method EOS.Lobby.LobbyInterface.create_lobby].</brief_description>
-	<description>Await [signal completed] to get the result Dictionary, whose keys each binding lists. The request keeps itself alive until it completes, so you don't need to hold a reference to it. A request that fails before it reaches the SDK, such as one made without a platform, completes right after the call returns, with its [code]result_code[/code] set. To await a request that may already be done, use [method EOS.wait].
+)EOSGXML",
+    R"EOSGXML(	<description>Await [signal completed] to get the result Dictionary, whose keys each binding lists. The request keeps itself alive until it completes, so you don't need to hold a reference to it. A request that fails before it reaches the SDK, such as one made without a platform, completes right after the call returns, with its [code]result_code[/code] set. To await a request that may already be done, use [method EOS.wait].
 [codeblock]
 var request: EOSGRequest = EOS.Lobby.LobbyInterface.destroy_lobby(options)
 var result: Dictionary = await request.completed
@@ -452,8 +455,7 @@ if not EOS.is_success(result):
 		</signal>
 	</signals>
 </class>
-)EOSGXML",
-    R"EOSGXML(<class name="EOSGSessionDetails" inherits="RefCounted">
+<class name="EOSGSessionDetails" inherits="RefCounted">
 	<brief_description>Wraps an [code]EOS_HSessionDetails[/code] handle of the Sessions interface.</brief_description>
 	<description>Released with [url=https://dev.epicgames.com/docs/api-ref/functions/eos-session-details-release]EOS_SessionDetails_Release[/url] when no reference to it is left. It only works with the platform it came from: after [method EOS.Platform.PlatformInterface.release] its methods fail.
 See [url=https://3ddelano.github.io/epic-online-services-godot/docs/api/sessions#eosgsessiondetails]EOSGSessionDetails[/url] in the Sessions API reference.</description>
@@ -578,7 +580,8 @@ Completes with [code]result_code[/code]: Result.
 	<description>See [EOSGFileTransferRequest] and the [url=https://3ddelano.github.io/epic-online-services-godot/docs/api/titlestorage]TitleStorage API reference[/url].</description>
 	<methods>
 		<method name="cancel_request">
-			<description>Cancels the transfer and returns an [enum EOS.Result]. The request then completes with [constant EOS.Canceled]. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-file-transfer-request-cancel-request]EOS_TitleStorageFileTransferRequest_CancelRequest[/url].</description>
+)EOSGXML",
+    R"EOSGXML(			<description>Cancels the transfer and returns an [enum EOS.Result]. The request then completes with [constant EOS.Canceled]. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-file-transfer-request-cancel-request]EOS_TitleStorageFileTransferRequest_CancelRequest[/url].</description>
 		</method>
 		<method name="get_file_request_state">
 			<description>The transfer's state as an [enum EOS.Result]: an in-progress code while it runs, such as [constant EOS.PlayerDataStorageRequestInProgress] for Player Data Storage, then how it ended. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-file-transfer-request-get-file-request-state]EOS_TitleStorageFileTransferRequest_GetFileRequestState[/url].</description>
@@ -593,8 +596,7 @@ Completes with [code]result_code[/code]: Result.
 		</signal>
 		<signal name="read_file_data">
 			<description>Emitted for each chunk of a file being read. [param data] holds the chunk in [code]data_chunk[/code] (PackedByteArray) and [code]is_last_chunk[/code] (bool).</description>
-)EOSGXML",
-    R"EOSGXML(		</signal>
+		</signal>
 		<signal name="write_file_data">
 			<description>Emitted each time the SDK takes the next chunk of a file being written. The data itself comes from the write call's Options.</description>
 		</signal>
@@ -672,7 +674,8 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Called by [method EOS.AntiCheatClient.AntiCheatClientInterface.add_external_integrity_catalog], which takes an [EOS.AntiCheatClient.AddExternalIntegrityCatalogOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-external-integrity-catalog]EOS_AntiCheatClient_AddExternalIntegrityCatalog[/url].</description>
 		</method>
 		<method name="anticheat_client_interface_add_notify_client_integrity_violated">
-			<description>Called by [method EOS.AntiCheatClient.AntiCheatClientInterface.add_notify_client_integrity_violated], which takes an [EOS.AntiCheatClient.AddNotifyClientIntegrityViolatedOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-client-integrity-violated]EOS_AntiCheatClient_AddNotifyClientIntegrityViolated[/url].</description>
+)EOSGXML",
+    R"EOSGXML(			<description>Called by [method EOS.AntiCheatClient.AntiCheatClientInterface.add_notify_client_integrity_violated], which takes an [EOS.AntiCheatClient.AddNotifyClientIntegrityViolatedOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-client-integrity-violated]EOS_AntiCheatClient_AddNotifyClientIntegrityViolated[/url].</description>
 		</method>
 		<method name="anticheat_client_interface_add_notify_message_to_peer">
 			<description>Called by [method EOS.AntiCheatClient.AntiCheatClientInterface.add_notify_message_to_peer], which takes an [EOS.AntiCheatClient.AddNotifyMessageToPeerOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-message-to-peer]EOS_AntiCheatClient_AddNotifyMessageToPeer[/url].</description>
@@ -681,8 +684,7 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Called by [method EOS.AntiCheatClient.AntiCheatClientInterface.add_notify_message_to_server], which takes an [EOS.AntiCheatClient.AddNotifyMessageToServerOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-message-to-server]EOS_AntiCheatClient_AddNotifyMessageToServer[/url].</description>
 		</method>
 		<method name="anticheat_client_interface_add_notify_peer_action_required">
-)EOSGXML",
-    R"EOSGXML(			<description>Called by [method EOS.AntiCheatClient.AntiCheatClientInterface.add_notify_peer_action_required], which takes an [EOS.AntiCheatClient.AddNotifyPeerActionRequiredOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-peer-action-required]EOS_AntiCheatClient_AddNotifyPeerActionRequired[/url].</description>
+			<description>Called by [method EOS.AntiCheatClient.AntiCheatClientInterface.add_notify_peer_action_required], which takes an [EOS.AntiCheatClient.AddNotifyPeerActionRequiredOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-peer-action-required]EOS_AntiCheatClient_AddNotifyPeerActionRequired[/url].</description>
 		</method>
 		<method name="anticheat_client_interface_add_notify_peer_auth_status_changed">
 			<description>Called by [method EOS.AntiCheatClient.AntiCheatClientInterface.add_notify_peer_auth_status_changed], which takes an [EOS.AntiCheatClient.AddNotifyPeerAuthStatusChangedOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-peer-auth-status-changed]EOS_AntiCheatClient_AddNotifyPeerAuthStatusChanged[/url].</description>
@@ -748,7 +750,8 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Called by [method EOS.AntiCheatClient.AntiCheatClientInterface.unregister_peer], which takes an [EOS.AntiCheatClient.UnregisterPeerOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-unregister-peer]EOS_AntiCheatClient_UnregisterPeer[/url].</description>
 		</method>
 		<method name="anticheat_server_interface_add_notify_client_action_required">
-			<description>Called by [method EOS.AntiCheatServer.AntiCheatServerInterface.add_notify_client_action_required], which takes an [EOS.AntiCheatServer.AddNotifyClientActionRequiredOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-client-action-required]EOS_AntiCheatServer_AddNotifyClientActionRequired[/url].</description>
+)EOSGXML",
+    R"EOSGXML(			<description>Called by [method EOS.AntiCheatServer.AntiCheatServerInterface.add_notify_client_action_required], which takes an [EOS.AntiCheatServer.AddNotifyClientActionRequiredOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-client-action-required]EOS_AntiCheatServer_AddNotifyClientActionRequired[/url].</description>
 		</method>
 		<method name="anticheat_server_interface_add_notify_client_auth_status_changed">
 			<description>Called by [method EOS.AntiCheatServer.AntiCheatServerInterface.add_notify_client_auth_status_changed], which takes an [EOS.AntiCheatServer.AddNotifyClientAuthStatusChangedOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-client-auth-status-changed]EOS_AntiCheatServer_AddNotifyClientAuthStatusChanged[/url].</description>
@@ -757,8 +760,7 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Called by [method EOS.AntiCheatServer.AntiCheatServerInterface.add_notify_message_to_client], which takes an [EOS.AntiCheatServer.AddNotifyMessageToClientOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-message-to-client]EOS_AntiCheatServer_AddNotifyMessageToClient[/url].</description>
 		</method>
 		<method name="anticheat_server_interface_begin_session">
-)EOSGXML",
-    R"EOSGXML(			<description>Called by [method EOS.AntiCheatServer.AntiCheatServerInterface.begin_session], which takes a [EOS.AntiCheatServer.BeginSessionOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-begin-session]EOS_AntiCheatServer_BeginSession[/url].</description>
+			<description>Called by [method EOS.AntiCheatServer.AntiCheatServerInterface.begin_session], which takes a [EOS.AntiCheatServer.BeginSessionOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-begin-session]EOS_AntiCheatServer_BeginSession[/url].</description>
 		</method>
 		<method name="anticheat_server_interface_end_session">
 			<description>Called by [method EOS.AntiCheatServer.AntiCheatServerInterface.end_session], which takes an [EOS.AntiCheatServer.EndSessionOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-end-session]EOS_AntiCheatServer_EndSession[/url].</description>
@@ -824,7 +826,8 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Called by [method EOS.AntiCheatServer.AntiCheatServerInterface.set_client_network_state], which takes a [EOS.AntiCheatServer.SetClientNetworkStateOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-set-client-network-state]EOS_AntiCheatServer_SetClientNetworkState[/url].</description>
 		</method>
 		<method name="anticheat_server_interface_set_game_session_id">
-			<description>Called by [method EOS.AntiCheatServer.AntiCheatServerInterface.set_game_session_id], which takes a [EOS.AntiCheatServer.SetGameSessionIdOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-set-game-session-id]EOS_AntiCheatServer_SetGameSessionId[/url].</description>
+)EOSGXML",
+    R"EOSGXML(			<description>Called by [method EOS.AntiCheatServer.AntiCheatServerInterface.set_game_session_id], which takes a [EOS.AntiCheatServer.SetGameSessionIdOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-set-game-session-id]EOS_AntiCheatServer_SetGameSessionId[/url].</description>
 		</method>
 		<method name="anticheat_server_interface_unprotect_message">
 			<description>Called by [method EOS.AntiCheatServer.AntiCheatServerInterface.unprotect_message], which takes an [EOS.AntiCheatServer.UnprotectMessageOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-unprotect-message]EOS_AntiCheatServer_UnprotectMessage[/url].</description>
@@ -835,8 +838,7 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 		<method name="auth_interface_add_notify_login_status_changed">
 			<description>Called by [method EOS.Auth.AuthInterface.add_notify_login_status_changed], which takes an [EOS.Auth.AddNotifyLoginStatusChangedOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-add-notify-login-status-changed]EOS_Auth_AddNotifyLoginStatusChanged[/url].</description>
 		</method>
-)EOSGXML",
-    R"EOSGXML(		<method name="auth_interface_cancel_login">
+		<method name="auth_interface_cancel_login">
 			<description>Called by [method EOS.Auth.AuthInterface.cancel_login], which takes a [EOS.Auth.CancelLoginOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-cancel-login]EOS_Auth_CancelLogin[/url].</description>
 		</method>
 		<method name="auth_interface_copy_id_token">
@@ -911,7 +913,8 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 		<method name="connect_interface_copy_product_user_info">
 			<description>Called by [method EOS.Connect.ConnectInterface.copy_product_user_info], which takes a [EOS.Connect.CopyProductUserInfoOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-copy-product-user-info]EOS_Connect_CopyProductUserInfo[/url].</description>
 		</method>
-		<method name="connect_interface_create_device_id">
+)EOSGXML",
+    R"EOSGXML(		<method name="connect_interface_create_device_id">
 			<description>Called by [method EOS.Connect.ConnectInterface.create_device_id], which takes a [EOS.Connect.CreateDeviceIdOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-create-device-id]EOS_Connect_CreateDeviceId[/url].</description>
 		</method>
 		<method name="connect_interface_create_user">
@@ -924,8 +927,7 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Called by [method EOS.Connect.ConnectInterface.get_external_account_mapping], which takes a [EOS.Connect.GetExternalAccountMappingsOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-get-external-account-mapping]EOS_Connect_GetExternalAccountMapping[/url].</description>
 		</method>
 		<method name="connect_interface_get_logged_in_user_by_index">
-)EOSGXML",
-    R"EOSGXML(			<description>Called by [method EOS.Connect.ConnectInterface.get_logged_in_user_by_index]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-get-logged-in-user-by-index]EOS_Connect_GetLoggedInUserByIndex[/url].</description>
+			<description>Called by [method EOS.Connect.ConnectInterface.get_logged_in_user_by_index]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-get-logged-in-user-by-index]EOS_Connect_GetLoggedInUserByIndex[/url].</description>
 		</method>
 		<method name="connect_interface_get_logged_in_users_count">
 			<description>Called by [method EOS.Connect.ConnectInterface.get_logged_in_users_count]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-get-logged-in-users-count]EOS_Connect_GetLoggedInUsersCount[/url].</description>
@@ -993,7 +995,8 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 		<method name="custom_invites_interface_add_notify_request_to_join_response_received">
 			<description>Called by [method EOS.CustomInvites.CustomInvitesInterface.add_notify_request_to_join_response_received], which takes an [EOS.CustomInvites.AddNotifyRequestToJoinResponseReceivedOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-response-received]EOS_CustomInvites_AddNotifyRequestToJoinResponseReceived[/url].</description>
 		</method>
-		<method name="custom_invites_interface_add_notify_send_custom_native_invite_requested">
+)EOSGXML",
+    R"EOSGXML(		<method name="custom_invites_interface_add_notify_send_custom_native_invite_requested">
 			<description>Called by [method EOS.CustomInvites.CustomInvitesInterface.add_notify_send_custom_native_invite_requested], which takes an [EOS.CustomInvites.AddNotifySendCustomNativeInviteRequestedOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-send-custom-native-invite-requested]EOS_CustomInvites_AddNotifySendCustomNativeInviteRequested[/url].</description>
 		</method>
 		<method name="custom_invites_interface_disable_request_to_join">
@@ -1003,8 +1006,7 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Called by [method EOS.CustomInvites.CustomInvitesInterface.finalize_invite], which takes a [EOS.CustomInvites.FinalizeInviteOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-finalize-invite]EOS_CustomInvites_FinalizeInvite[/url].</description>
 		</method>
 		<method name="custom_invites_interface_reject_request_to_join">
-)EOSGXML",
-    R"EOSGXML(			<description>Called by [method EOS.CustomInvites.CustomInvitesInterface.reject_request_to_join], which takes a [EOS.CustomInvites.RejectRequestToJoinOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-reject-request-to-join]EOS_CustomInvites_RejectRequestToJoin[/url].</description>
+			<description>Called by [method EOS.CustomInvites.CustomInvitesInterface.reject_request_to_join], which takes a [EOS.CustomInvites.RejectRequestToJoinOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-reject-request-to-join]EOS_CustomInvites_RejectRequestToJoin[/url].</description>
 		</method>
 		<method name="custom_invites_interface_remove_notify_custom_invite_accepted">
 			<description>Called by [method EOS.CustomInvites.CustomInvitesInterface.remove_notify_custom_invite_accepted]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-remove-notify-custom-invite-accepted]EOS_CustomInvites_RemoveNotifyCustomInviteAccepted[/url].</description>
@@ -1073,7 +1075,8 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Called by [method EOS.Ecom.EcomInterface.copy_entitlement_by_id], which takes a [EOS.Ecom.CopyEntitlementByIdOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-entitlement-by-id]EOS_Ecom_CopyEntitlementById[/url].</description>
 		</method>
 		<method name="ecom_interface_copy_entitlement_by_index">
-			<description>Called by [method EOS.Ecom.EcomInterface.copy_entitlement_by_index], which takes a [EOS.Ecom.CopyEntitlementByIndexOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-entitlement-by-index]EOS_Ecom_CopyEntitlementByIndex[/url].</description>
+)EOSGXML",
+    R"EOSGXML(			<description>Called by [method EOS.Ecom.EcomInterface.copy_entitlement_by_index], which takes a [EOS.Ecom.CopyEntitlementByIndexOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-entitlement-by-index]EOS_Ecom_CopyEntitlementByIndex[/url].</description>
 		</method>
 		<method name="ecom_interface_copy_entitlement_by_name_and_index">
 			<description>Called by [method EOS.Ecom.EcomInterface.copy_entitlement_by_name_and_index], which takes a [EOS.Ecom.CopyEntitlementByNameAndIndexOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-entitlement-by-name-and-index]EOS_Ecom_CopyEntitlementByNameAndIndex[/url].</description>
@@ -1085,8 +1088,7 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Called by [method EOS.Ecom.EcomInterface.copy_item_image_info_by_index], which takes a [EOS.Ecom.CopyItemImageInfoByIndexOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-item-image-info-by-index]EOS_Ecom_CopyItemImageInfoByIndex[/url].</description>
 		</method>
 		<method name="ecom_interface_copy_item_release_by_index">
-)EOSGXML",
-    R"EOSGXML(			<description>Called by [method EOS.Ecom.EcomInterface.copy_item_release_by_index], which takes a [EOS.Ecom.CopyItemReleaseByIndexOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-item-release-by-index]EOS_Ecom_CopyItemReleaseByIndex[/url].</description>
+			<description>Called by [method EOS.Ecom.EcomInterface.copy_item_release_by_index], which takes a [EOS.Ecom.CopyItemReleaseByIndexOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-item-release-by-index]EOS_Ecom_CopyItemReleaseByIndex[/url].</description>
 		</method>
 		<method name="ecom_interface_copy_last_redeem_entitlements_result_by_index">
 			<description>Called by [method EOS.Ecom.EcomInterface.copy_last_redeem_entitlements_result_by_index], which takes a [EOS.Ecom.CopyLastRedeemEntitlementsResultByIndexOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-last-redeem-entitlements-result-by-index]EOS_Ecom_CopyLastRedeemEntitlementsResultByIndex[/url].</description>
@@ -1158,7 +1160,8 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Called by [method EOS.Ecom.EcomInterface.query_ownership_by_sandbox_ids], which takes a [EOS.Ecom.QueryOwnershipBySandboxIdsOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-query-ownership-by-sandbox-ids]EOS_Ecom_QueryOwnershipBySandboxIds[/url].</description>
 		</method>
 		<method name="ecom_interface_query_ownership_token">
-			<description>Called by [method EOS.Ecom.EcomInterface.query_ownership_token], which takes a [EOS.Ecom.QueryOwnershipTokenOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-query-ownership-token]EOS_Ecom_QueryOwnershipToken[/url].</description>
+)EOSGXML",
+    R"EOSGXML(			<description>Called by [method EOS.Ecom.EcomInterface.query_ownership_token], which takes a [EOS.Ecom.QueryOwnershipTokenOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-query-ownership-token]EOS_Ecom_QueryOwnershipToken[/url].</description>
 		</method>
 		<method name="ecom_interface_redeem_entitlements">
 			<description>Called by [method EOS.Ecom.EcomInterface.redeem_entitlements], which takes a [EOS.Ecom.RedeemEntitlementsOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-redeem-entitlements]EOS_Ecom_RedeemEntitlements[/url].</description>
@@ -1170,8 +1173,7 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Called by [method EOS.Friends.FriendsInterface.add_notify_blocked_users_update], which takes an [EOS.Friends.AddNotifyBlockedUsersUpdateOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-add-notify-blocked-users-update]EOS_Friends_AddNotifyBlockedUsersUpdate[/url].</description>
 		</method>
 		<method name="friends_interface_add_notify_friends_update">
-)EOSGXML",
-    R"EOSGXML(			<description>Called by [method EOS.Friends.FriendsInterface.add_notify_friends_update], which takes an [EOS.Friends.AddNotifyFriendsUpdateOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-add-notify-friends-update]EOS_Friends_AddNotifyFriendsUpdate[/url].</description>
+			<description>Called by [method EOS.Friends.FriendsInterface.add_notify_friends_update], which takes an [EOS.Friends.AddNotifyFriendsUpdateOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-add-notify-friends-update]EOS_Friends_AddNotifyFriendsUpdate[/url].</description>
 		</method>
 		<method name="friends_interface_get_all_blocked_users">
 			<description>Called by [method EOS.Friends.FriendsInterface.get_all_blocked_users], which takes a [EOS.Friends.GetAllBlockedUsersOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-get-blocked-user-at-index]EOS_Friends_GetBlockedUserAtIndex[/url].</description>
@@ -1246,7 +1248,8 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Called by [method EOS.KWS.KWSInterface.update_parent_email], which takes an [EOS.KWS.UpdateParentEmailOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-kws-update-parent-email]EOS_KWS_UpdateParentEmail[/url].</description>
 		</method>
 		<method name="leaderboards_interface_copy_all_leaderboard_definitions">
-			<description>Called by [method EOS.Leaderboards.LeaderboardsInterface.copy_all_leaderboard_definitions], which takes a [EOS.Leaderboards.CopyAllLeaderboardDefinitionsOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-definition-by-index]EOS_Leaderboards_CopyLeaderboardDefinitionByIndex[/url].</description>
+)EOSGXML",
+    R"EOSGXML(			<description>Called by [method EOS.Leaderboards.LeaderboardsInterface.copy_all_leaderboard_definitions], which takes a [EOS.Leaderboards.CopyAllLeaderboardDefinitionsOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-definition-by-index]EOS_Leaderboards_CopyLeaderboardDefinitionByIndex[/url].</description>
 		</method>
 		<method name="leaderboards_interface_copy_all_leaderboard_records">
 			<description>Called by [method EOS.Leaderboards.LeaderboardsInterface.copy_all_leaderboard_records], which takes a [EOS.Leaderboards.CopyAllLeaderboardRecordsOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-record-by-index]EOS_Leaderboards_CopyLeaderboardRecordByIndex[/url].</description>
@@ -1257,8 +1260,7 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 		<method name="leaderboards_interface_copy_leaderboard_definition_by_index">
 			<description>Called by [method EOS.Leaderboards.LeaderboardsInterface.copy_leaderboard_definition_by_index], which takes a [EOS.Leaderboards.CopyLeaderboardDefinitionByIndexOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-definition-by-index]EOS_Leaderboards_CopyLeaderboardDefinitionByIndex[/url].</description>
 		</method>
-)EOSGXML",
-    R"EOSGXML(		<method name="leaderboards_interface_copy_leaderboard_definition_by_leaderboard_id">
+		<method name="leaderboards_interface_copy_leaderboard_definition_by_leaderboard_id">
 			<description>Called by [method EOS.Leaderboards.LeaderboardsInterface.copy_leaderboard_definition_by_leaderboard_id], which takes a [EOS.Leaderboards.CopyLeaderboardDefinitionByLeaderboardIdOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-definition-by-leaderboard-id]EOS_Leaderboards_CopyLeaderboardDefinitionByLeaderboardId[/url].</description>
 		</method>
 		<method name="leaderboards_interface_copy_leaderboard_record_by_index">
@@ -1319,7 +1321,8 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Called by [method EOS.Lobby.LobbyInterface.add_notify_rtc_room_connection_changed], which takes an [EOS.Lobby.AddNotifyRTCRoomConnectionChangedOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-rtc-room-connection-changed]EOS_Lobby_AddNotifyRTCRoomConnectionChanged[/url].</description>
 		</method>
 		<method name="lobby_interface_add_notify_send_lobby_native_invite_requested">
-			<description>Called by [method EOS.Lobby.LobbyInterface.add_notify_send_lobby_native_invite_requested], which takes an [EOS.Lobby.AddNotifySendLobbyNativeInviteRequestedOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-send-lobby-native-invite-requested]EOS_Lobby_AddNotifySendLobbyNativeInviteRequested[/url].</description>
+)EOSGXML",
+    R"EOSGXML(			<description>Called by [method EOS.Lobby.LobbyInterface.add_notify_send_lobby_native_invite_requested], which takes an [EOS.Lobby.AddNotifySendLobbyNativeInviteRequestedOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-send-lobby-native-invite-requested]EOS_Lobby_AddNotifySendLobbyNativeInviteRequested[/url].</description>
 		</method>
 		<method name="lobby_interface_copy_lobby_details_handle">
 			<description>Called by [method EOS.Lobby.LobbyInterface.copy_lobby_details_handle], which takes a [EOS.Lobby.CopyLobbyDetailsHandleOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-copy-lobby-details-handle]EOS_Lobby_CopyLobbyDetailsHandle[/url].</description>
@@ -1331,8 +1334,7 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Called by [method EOS.Lobby.LobbyInterface.copy_lobby_details_handle_by_ui_event_id], which takes a [EOS.Lobby.CopyLobbyDetailsHandleByUiEventIdOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-copy-lobby-details-handle-by-ui-event-id]EOS_Lobby_CopyLobbyDetailsHandleByUiEventId[/url].</description>
 		</method>
 		<method name="lobby_interface_create_lobby">
-)EOSGXML",
-    R"EOSGXML(			<description>Called by [method EOS.Lobby.LobbyInterface.create_lobby], which takes a [EOS.Lobby.CreateLobbyOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-create-lobby]EOS_Lobby_CreateLobby[/url].</description>
+			<description>Called by [method EOS.Lobby.LobbyInterface.create_lobby], which takes a [EOS.Lobby.CreateLobbyOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-create-lobby]EOS_Lobby_CreateLobby[/url].</description>
 		</method>
 		<method name="lobby_interface_create_lobby_search">
 			<description>Called by [method EOS.Lobby.LobbyInterface.create_lobby_search], which takes a [EOS.Lobby.CreateLobbySearchOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-create-lobby-search]EOS_Lobby_CreateLobbySearch[/url].</description>
@@ -1407,7 +1409,8 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Called by [method EOS.Lobby.LobbyInterface.remove_notify_lobby_invite_rejected]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-lobby-invite-rejected]EOS_Lobby_RemoveNotifyLobbyInviteRejected[/url].</description>
 		</method>
 		<method name="lobby_interface_remove_notify_lobby_member_status_received">
-			<description>Called by [method EOS.Lobby.LobbyInterface.remove_notify_lobby_member_status_received]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-lobby-member-status-received]EOS_Lobby_RemoveNotifyLobbyMemberStatusReceived[/url].</description>
+)EOSGXML",
+    R"EOSGXML(			<description>Called by [method EOS.Lobby.LobbyInterface.remove_notify_lobby_member_status_received]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-lobby-member-status-received]EOS_Lobby_RemoveNotifyLobbyMemberStatusReceived[/url].</description>
 		</method>
 		<method name="lobby_interface_remove_notify_lobby_member_update_received">
 			<description>Called by [method EOS.Lobby.LobbyInterface.remove_notify_lobby_member_update_received]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-lobby-member-update-received]EOS_Lobby_RemoveNotifyLobbyMemberUpdateReceived[/url].</description>
@@ -1422,8 +1425,7 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Called by [method EOS.Lobby.LobbyInterface.remove_notify_send_lobby_native_invite_requested]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-send-lobby-native-invite-requested]EOS_Lobby_RemoveNotifySendLobbyNativeInviteRequested[/url].</description>
 		</method>
 		<method name="lobby_interface_send_invite">
-)EOSGXML",
-    R"EOSGXML(			<description>Called by [method EOS.Lobby.LobbyInterface.send_invite], which takes a [EOS.Lobby.SendInviteOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-send-invite]EOS_Lobby_SendInvite[/url].</description>
+			<description>Called by [method EOS.Lobby.LobbyInterface.send_invite], which takes a [EOS.Lobby.SendInviteOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-send-invite]EOS_Lobby_SendInvite[/url].</description>
 		</method>
 		<method name="lobby_interface_update_lobby">
 			<description>Called by [method EOS.Lobby.LobbyInterface.update_lobby], which takes an [EOS.Lobby.UpdateLobbyOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-update-lobby]EOS_Lobby_UpdateLobby[/url].</description>
@@ -1501,7 +1503,8 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Called by [method EOS.Platform.PlatformInterface.get_application_status]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-platform-get-application-status]EOS_Platform_GetApplicationStatus[/url].</description>
 		</method>
 		<method name="platform_interface_get_desktop_crossplay_status">
-			<description>Called by [method EOS.Platform.PlatformInterface.get_desktop_crossplay_status], which takes a [EOS.Platform.GetDesktopCrossplayStatusOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-platform-get-desktop-crossplay-status]EOS_Platform_GetDesktopCrossplayStatus[/url].</description>
+)EOSGXML",
+    R"EOSGXML(			<description>Called by [method EOS.Platform.PlatformInterface.get_desktop_crossplay_status], which takes a [EOS.Platform.GetDesktopCrossplayStatusOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-platform-get-desktop-crossplay-status]EOS_Platform_GetDesktopCrossplayStatus[/url].</description>
 		</method>
 		<method name="platform_interface_get_interface_availability">
 			<description>Called by [method EOS.Platform.PlatformInterface.get_interface_availability].</description>
@@ -1522,8 +1525,7 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Initializes the SDK. Called by [method EOS.Platform.PlatformInterface.initialize].</description>
 		</method>
 		<method name="platform_interface_is_created">
-)EOSGXML",
-    R"EOSGXML(			<description>Called by [method EOS.Platform.PlatformInterface.is_created].</description>
+			<description>Called by [method EOS.Platform.PlatformInterface.is_created].</description>
 		</method>
 		<method name="platform_interface_is_initialized">
 			<description>Called by [method EOS.Platform.PlatformInterface.is_initialized].</description>
@@ -1597,7 +1599,8 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 		<method name="presence_interface_has_explicit_presence">
 			<description>Called by [method EOS.Presence.PresenceInterface.has_explicit_presence], which takes a [EOS.Presence.HasExplicitPresenceOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-presence-has-explicit-presence]EOS_Presence_HasExplicitPresence[/url].</description>
 		</method>
-		<method name="presence_interface_has_presence">
+)EOSGXML",
+    R"EOSGXML(		<method name="presence_interface_has_presence">
 			<description>Called by [method EOS.Presence.PresenceInterface.has_presence], which takes a [EOS.Presence.HasPresenceOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-presence-has-presence]EOS_Presence_HasPresence[/url].</description>
 		</method>
 		<method name="presence_interface_query_presence">
@@ -1613,8 +1616,7 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Called by [method EOS.Presence.PresenceInterface.set_presence], which takes a [EOS.Presence.SetPresenceOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-presence-set-presence]EOS_Presence_SetPresence[/url].</description>
 		</method>
 		<method name="progression_snapshot_interface_add_progression">
-)EOSGXML",
-    R"EOSGXML(			<description>Called by [method EOS.ProgressionSnapshot.ProgressionSnapshotInterface.add_progression], which takes an [EOS.ProgressionSnapshot.AddProgressionOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-progression-snapshot-add-progression]EOS_ProgressionSnapshot_AddProgression[/url].</description>
+			<description>Called by [method EOS.ProgressionSnapshot.ProgressionSnapshotInterface.add_progression], which takes an [EOS.ProgressionSnapshot.AddProgressionOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-progression-snapshot-add-progression]EOS_ProgressionSnapshot_AddProgression[/url].</description>
 		</method>
 		<method name="progression_snapshot_interface_begin_snapshot">
 			<description>Called by [method EOS.ProgressionSnapshot.ProgressionSnapshotInterface.begin_snapshot], which takes a [EOS.ProgressionSnapshot.BeginSnapshotOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-progression-snapshot-begin-snapshot]EOS_ProgressionSnapshot_BeginSnapshot[/url].</description>
@@ -1677,7 +1679,8 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Called by [method EOS.RTCAudio.RTCAudioInterface.get_output_devices_count], which takes a [EOS.RTCAudio.GetOutputDevicesCountOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-get-output-devices-count]EOS_RTCAudio_GetOutputDevicesCount[/url].</description>
 		</method>
 		<method name="rtc_audio_interface_query_input_devices_information">
-			<description>Called by [method EOS.RTCAudio.RTCAudioInterface.query_input_devices_information], which takes a [EOS.RTCAudio.QueryInputDevicesInformationOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-query-input-devices-information]EOS_RTCAudio_QueryInputDevicesInformation[/url].</description>
+)EOSGXML",
+    R"EOSGXML(			<description>Called by [method EOS.RTCAudio.RTCAudioInterface.query_input_devices_information], which takes a [EOS.RTCAudio.QueryInputDevicesInformationOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-query-input-devices-information]EOS_RTCAudio_QueryInputDevicesInformation[/url].</description>
 		</method>
 		<method name="rtc_audio_interface_query_output_devices_information">
 			<description>Called by [method EOS.RTCAudio.RTCAudioInterface.query_output_devices_information], which takes a [EOS.RTCAudio.QueryOutputDevicesInformationOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-query-output-devices-information]EOS_RTCAudio_QueryOutputDevicesInformation[/url].</description>
@@ -1692,8 +1695,7 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Called by [method EOS.RTCAudio.RTCAudioInterface.remove_notify_audio_before_send]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-remove-notify-audio-before-send]EOS_RTCAudio_RemoveNotifyAudioBeforeSend[/url].</description>
 		</method>
 		<method name="rtc_audio_interface_remove_notify_audio_devices_changed">
-)EOSGXML",
-    R"EOSGXML(			<description>Called by [method EOS.RTCAudio.RTCAudioInterface.remove_notify_audio_devices_changed]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-remove-notify-audio-devices-changed]EOS_RTCAudio_RemoveNotifyAudioDevicesChanged[/url].</description>
+			<description>Called by [method EOS.RTCAudio.RTCAudioInterface.remove_notify_audio_devices_changed]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-remove-notify-audio-devices-changed]EOS_RTCAudio_RemoveNotifyAudioDevicesChanged[/url].</description>
 		</method>
 		<method name="rtc_audio_interface_remove_notify_audio_input_state">
 			<description>Called by [method EOS.RTCAudio.RTCAudioInterface.remove_notify_audio_input_state]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-remove-notify-audio-input-state]EOS_RTCAudio_RemoveNotifyAudioInputState[/url].</description>
@@ -1761,7 +1763,8 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 		<method name="rtc_interface_add_notify_room_before_join">
 			<description>Called by [method EOS.RTC.RTCInterface.add_notify_room_before_join], which takes an [EOS.RTC.AddNotifyRoomBeforeJoinOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-room-before-join]EOS_RTC_AddNotifyRoomBeforeJoin[/url].</description>
 		</method>
-		<method name="rtc_interface_add_notify_room_statistics_updated">
+)EOSGXML",
+    R"EOSGXML(		<method name="rtc_interface_add_notify_room_statistics_updated">
 			<description>Called by [method EOS.RTC.RTCInterface.add_notify_room_statistics_updated], which takes an [EOS.RTC.AddNotifyRoomStatisticsUpdatedOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-room-statistics-updated]EOS_RTC_AddNotifyRoomStatisticsUpdated[/url].</description>
 		</method>
 		<method name="rtc_interface_block_participant">
@@ -1777,8 +1780,7 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Called by [method EOS.RTC.RTCInterface.remove_notify_disconnected]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-remove-notify-disconnected]EOS_RTC_RemoveNotifyDisconnected[/url].</description>
 		</method>
 		<method name="rtc_interface_remove_notify_participant_status_changed">
-)EOSGXML",
-    R"EOSGXML(			<description>Called by [method EOS.RTC.RTCInterface.remove_notify_participant_status_changed]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-remove-notify-participant-status-changed]EOS_RTC_RemoveNotifyParticipantStatusChanged[/url].</description>
+			<description>Called by [method EOS.RTC.RTCInterface.remove_notify_participant_status_changed]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-remove-notify-participant-status-changed]EOS_RTC_RemoveNotifyParticipantStatusChanged[/url].</description>
 		</method>
 		<method name="rtc_interface_remove_notify_room_before_join">
 			<description>Called by [method EOS.RTC.RTCInterface.remove_notify_room_before_join]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-remove-notify-room-before-join]EOS_RTC_RemoveNotifyRoomBeforeJoin[/url].</description>
@@ -1843,7 +1845,8 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 		<method name="sessions_interface_create_session_search">
 			<description>Called by [method EOS.Sessions.SessionsInterface.create_session_search], which takes a [EOS.Sessions.CreateSessionSearchOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-create-session-search]EOS_Sessions_CreateSessionSearch[/url].</description>
 		</method>
-		<method name="sessions_interface_destroy_session">
+)EOSGXML",
+    R"EOSGXML(		<method name="sessions_interface_destroy_session">
 			<description>Called by [method EOS.Sessions.SessionsInterface.destroy_session], which takes a [EOS.Sessions.DestroySessionOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-destroy-session]EOS_Sessions_DestroySession[/url].</description>
 		</method>
 		<method name="sessions_interface_dump_session_state">
@@ -1856,8 +1859,7 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Called by [method EOS.Sessions.SessionsInterface.get_all_invite_ids], which takes a [EOS.Sessions.GetAllInviteIdsOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-get-invite-id-by-index]EOS_Sessions_GetInviteIdByIndex[/url].</description>
 		</method>
 		<method name="sessions_interface_get_invite_count">
-)EOSGXML",
-    R"EOSGXML(			<description>Called by [method EOS.Sessions.SessionsInterface.get_invite_count], which takes a [EOS.Sessions.GetInviteCountOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-get-invite-count]EOS_Sessions_GetInviteCount[/url].</description>
+			<description>Called by [method EOS.Sessions.SessionsInterface.get_invite_count], which takes a [EOS.Sessions.GetInviteCountOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-get-invite-count]EOS_Sessions_GetInviteCount[/url].</description>
 		</method>
 		<method name="sessions_interface_get_invite_id_by_index">
 			<description>Called by [method EOS.Sessions.SessionsInterface.get_invite_id_by_index], which takes a [EOS.Sessions.GetInviteIdByIndexOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-get-invite-id-by-index]EOS_Sessions_GetInviteIdByIndex[/url].</description>
@@ -1932,7 +1934,8 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Ticks the EOS platform: runs the SDK's work and calls the callbacks of finished requests and notifications. The [code]EOSGRuntime[/code] autoload calls it every frame; call it yourself only without that autoload, such as in a [code]--script[/code] run.</description>
 		</method>
 		<method name="titlestorage_interface_copy_all_file_metadata">
-			<description>Called by [method EOS.TitleStorage.TitleStorageInterface.copy_all_file_metadata], which takes a [EOS.TitleStorage.CopyAllFileMetadataOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-copy-file-metadata-at-index]EOS_TitleStorage_CopyFileMetadataAtIndex[/url].</description>
+)EOSGXML",
+    R"EOSGXML(			<description>Called by [method EOS.TitleStorage.TitleStorageInterface.copy_all_file_metadata], which takes a [EOS.TitleStorage.CopyAllFileMetadataOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-copy-file-metadata-at-index]EOS_TitleStorage_CopyFileMetadataAtIndex[/url].</description>
 		</method>
 		<method name="titlestorage_interface_copy_file_metadata_at_index">
 			<description>Called by [method EOS.TitleStorage.TitleStorageInterface.copy_file_metadata_at_index], which takes a [EOS.TitleStorage.CopyFileMetadataAtIndexOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-copy-file-metadata-at-index]EOS_TitleStorage_CopyFileMetadataAtIndex[/url].</description>
@@ -1943,8 +1946,7 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 		<method name="titlestorage_interface_delete_cache">
 			<description>Called by [method EOS.TitleStorage.TitleStorageInterface.delete_cache], which takes a [EOS.TitleStorage.DeleteCacheOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-delete-cache]EOS_TitleStorage_DeleteCache[/url].</description>
 		</method>
-)EOSGXML",
-    R"EOSGXML(		<method name="titlestorage_interface_get_file_metadata_count">
+		<method name="titlestorage_interface_get_file_metadata_count">
 			<description>Called by [method EOS.TitleStorage.TitleStorageInterface.get_file_metadata_count], which takes a [EOS.TitleStorage.GetFileMetadataCountOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-get-file-metadata-count]EOS_TitleStorage_GetFileMetadataCount[/url].</description>
 		</method>
 		<method name="titlestorage_interface_query_file">
@@ -2020,7 +2022,8 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Called by [method EOS.UI.UIInterface.set_display_preference], which takes a [EOS.UI.SetDisplayPreferenceOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-set-display-preference]EOS_UI_SetDisplayPreference[/url].</description>
 		</method>
 		<method name="ui_interface_set_toggle_friends_button">
-			<description>Called by [method EOS.UI.UIInterface.set_toggle_friends_button], which takes a [EOS.UI.SetToggleFriendsButtonOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-set-toggle-friends-button]EOS_UI_SetToggleFriendsButton[/url].</description>
+)EOSGXML",
+    R"EOSGXML(			<description>Called by [method EOS.UI.UIInterface.set_toggle_friends_button], which takes a [EOS.UI.SetToggleFriendsButtonOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-set-toggle-friends-button]EOS_UI_SetToggleFriendsButton[/url].</description>
 		</method>
 		<method name="ui_interface_set_toggle_friends_key">
 			<description>Called by [method EOS.UI.UIInterface.set_toggle_friends_key], which takes a [EOS.UI.SetToggleFriendsKeyOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-set-toggle-friends-key]EOS_UI_SetToggleFriendsKey[/url].</description>
@@ -2032,8 +2035,7 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Called by [method EOS.UI.UIInterface.show_friends], which takes a [EOS.UI.ShowFriendsOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-show-friends]EOS_UI_ShowFriends[/url].</description>
 		</method>
 		<method name="ui_interface_show_native_profile">
-)EOSGXML",
-    R"EOSGXML(			<description>Called by [method EOS.UI.UIInterface.show_native_profile], which takes a [EOS.UI.ShowNativeProfileOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-show-native-profile]EOS_UI_ShowNativeProfile[/url].</description>
+			<description>Called by [method EOS.UI.UIInterface.show_native_profile], which takes a [EOS.UI.ShowNativeProfileOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-show-native-profile]EOS_UI_ShowNativeProfile[/url].</description>
 		</method>
 		<method name="ui_interface_show_report_player">
 			<description>Called by [method EOS.UI.UIInterface.show_report_player], which takes a [EOS.UI.ShowReportPlayerOptions]. Call that method instead: its description lists what this returns. See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-show-report-player]EOS_UI_ShowReportPlayer[/url].</description>
@@ -2101,7 +2103,8 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Emitted on each event of [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-client-action-required]EOS_AntiCheatServer_AddNotifyClientActionRequired[/url], subscribed with [method EOS.AntiCheatServer.AntiCheatServerInterface.add_notify_client_action_required]. Each event's Dictionary has [code]client_handle[/code]: String, [code]client_action[/code]: int, [code]action_reason_code[/code]: int, [code]action_reason_details_string[/code]: String.</description>
 		</signal>
 		<signal name="anticheat_server_interface_client_auth_status_changed">
-			<description>Emitted on each event of [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-client-auth-status-changed]EOS_AntiCheatServer_AddNotifyClientAuthStatusChanged[/url], subscribed with [method EOS.AntiCheatServer.AntiCheatServerInterface.add_notify_client_auth_status_changed]. Each event's Dictionary has [code]client_handle[/code]: String, [code]client_auth_status[/code]: int.</description>
+)EOSGXML",
+    R"EOSGXML(			<description>Emitted on each event of [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-client-auth-status-changed]EOS_AntiCheatServer_AddNotifyClientAuthStatusChanged[/url], subscribed with [method EOS.AntiCheatServer.AntiCheatServerInterface.add_notify_client_auth_status_changed]. Each event's Dictionary has [code]client_handle[/code]: String, [code]client_auth_status[/code]: int.</description>
 		</signal>
 		<signal name="anticheat_server_interface_message_to_client">
 			<description>Emitted on each event of [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-message-to-client]EOS_AntiCheatServer_AddNotifyMessageToClient[/url], subscribed with [method EOS.AntiCheatServer.AntiCheatServerInterface.add_notify_message_to_client]. Each event's Dictionary has [code]client_handle[/code]: String, [code]message_data[/code]: PackedByteArray.</description>
@@ -2110,8 +2113,7 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Emitted on each event of [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-add-notify-login-status-changed]EOS_Auth_AddNotifyLoginStatusChanged[/url], subscribed with [method EOS.Auth.AuthInterface.add_notify_login_status_changed]. Each event's Dictionary has [code]local_user_id[/code]: String, [code]prev_status[/code]: int, [code]current_status[/code]: int.</description>
 		</signal>
 		<signal name="connect_interface_auth_expiration">
-)EOSGXML",
-    R"EOSGXML(			<description>Emitted on each event of [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-auth-expiration]EOS_Connect_AddNotifyAuthExpiration[/url], subscribed with [method EOS.Connect.ConnectInterface.add_notify_auth_expiration]. Each event's Dictionary has [code]local_user_id[/code]: String.</description>
+			<description>Emitted on each event of [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-auth-expiration]EOS_Connect_AddNotifyAuthExpiration[/url], subscribed with [method EOS.Connect.ConnectInterface.add_notify_auth_expiration]. Each event's Dictionary has [code]local_user_id[/code]: String.</description>
 		</signal>
 		<signal name="connect_interface_login_status_changed">
 			<description>Emitted on each event of [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-login-status-changed]EOS_Connect_AddNotifyLoginStatusChanged[/url], subscribed with [method EOS.Connect.ConnectInterface.add_notify_login_status_changed]. Each event's Dictionary has [code]local_user_id[/code]: String, [code]previous_status[/code]: int, [code]current_status[/code]: int.</description>
@@ -2171,7 +2173,8 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Emitted on each event of [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-member-update-received]EOS_Lobby_AddNotifyLobbyMemberUpdateReceived[/url], subscribed with [method EOS.Lobby.LobbyInterface.add_notify_lobby_member_update_received]. Each event's Dictionary has [code]lobby_id[/code]: String, [code]target_user_id[/code]: String.</description>
 		</signal>
 		<signal name="lobby_interface_lobby_update_received">
-			<description>Emitted on each event of [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-update-received]EOS_Lobby_AddNotifyLobbyUpdateReceived[/url], subscribed with [method EOS.Lobby.LobbyInterface.add_notify_lobby_update_received]. Each event's Dictionary has [code]lobby_id[/code]: String.</description>
+)EOSGXML",
+    R"EOSGXML(			<description>Emitted on each event of [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-update-received]EOS_Lobby_AddNotifyLobbyUpdateReceived[/url], subscribed with [method EOS.Lobby.LobbyInterface.add_notify_lobby_update_received]. Each event's Dictionary has [code]lobby_id[/code]: String.</description>
 		</signal>
 		<signal name="lobby_interface_rtc_room_connection_changed">
 			<description>Emitted on each event of [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-rtc-room-connection-changed]EOS_Lobby_AddNotifyRTCRoomConnectionChanged[/url], subscribed with [method EOS.Lobby.LobbyInterface.add_notify_rtc_room_connection_changed]. Each event's Dictionary has [code]local_user_id[/code]: String, [code]lobby_id[/code]: String, [code]is_connected[/code]: bool, [code]disconnect_reason[/code]: Result.</description>
@@ -2180,8 +2183,7 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Emitted on each event of [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-send-lobby-native-invite-requested]EOS_Lobby_AddNotifySendLobbyNativeInviteRequested[/url], subscribed with [method EOS.Lobby.LobbyInterface.add_notify_send_lobby_native_invite_requested]. Each event's Dictionary has [code]local_user_id[/code]: String, [code]ui_event_id[/code]: int, [code]target_native_account_type[/code]: String, [code]target_user_native_account_id[/code]: String, [code]lobby_id[/code]: String.</description>
 		</signal>
 		<signal name="logging_interface_log_message">
-)EOSGXML",
-    R"EOSGXML(			<description>Emitted for each line the SDK logs, from [method EOS.Platform.PlatformInterface.initialize] on. [param log_message] has [code]category[/code] (String), [code]message[/code] (String) and [code]level[/code] ([enum EOS.Logging.LogLevel]). [code]HPlatform[/code] forwards it as [code]HPlatform.log_msg[/code]; set the level with [method EOS.Logging.LoggingInterface.set_log_level].</description>
+			<description>Emitted for each line the SDK logs, from [method EOS.Platform.PlatformInterface.initialize] on. [param log_message] has [code]category[/code] (String), [code]message[/code] (String) and [code]level[/code] ([enum EOS.Logging.LogLevel]). [code]HPlatform[/code] forwards it as [code]HPlatform.log_msg[/code]; set the level with [method EOS.Logging.LoggingInterface.set_log_level].</description>
 		</signal>
 		<signal name="p2p_interface_incoming_packet_queue_full">
 			<description>Emitted on each event of [url=https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-add-notify-incoming-packet-queue-full]EOS_P2P_AddNotifyIncomingPacketQueueFull[/url], subscribed with [method EOS.P2P.P2PInterface.add_notify_incoming_packet_queue_full]. Each event's Dictionary has [code]packet_queue_max_size_bytes[/code]: int, [code]packet_queue_current_size_bytes[/code]: int, [code]overflow_packet_local_user_id[/code]: String, [code]overflow_packet_channel[/code]: int, [code]overflow_packet_size_bytes[/code]: int.</description>
@@ -2241,7 +2243,8 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Emitted on each event of [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-accepted]EOS_Sessions_AddNotifySessionInviteAccepted[/url], subscribed with [method EOS.Sessions.SessionsInterface.add_notify_session_invite_accepted]. Each event's Dictionary has [code]local_user_id[/code]: String, [code]session_id[/code]: String, [code]target_user_id[/code]: String, [code]invite_id[/code]: String.</description>
 		</signal>
 		<signal name="sessions_interface_session_invite_received">
-			<description>Emitted on each event of [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-received]EOS_Sessions_AddNotifySessionInviteReceived[/url], subscribed with [method EOS.Sessions.SessionsInterface.add_notify_session_invite_received]. Each event's Dictionary has [code]local_user_id[/code]: String, [code]target_user_id[/code]: String, [code]invite_id[/code]: String.</description>
+)EOSGXML",
+    R"EOSGXML(			<description>Emitted on each event of [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-received]EOS_Sessions_AddNotifySessionInviteReceived[/url], subscribed with [method EOS.Sessions.SessionsInterface.add_notify_session_invite_received]. Each event's Dictionary has [code]local_user_id[/code]: String, [code]target_user_id[/code]: String, [code]invite_id[/code]: String.</description>
 		</signal>
 		<signal name="sessions_interface_session_invite_rejected">
 			<description>Emitted on each event of [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-rejected]EOS_Sessions_AddNotifySessionInviteRejected[/url], subscribed with [method EOS.Sessions.SessionsInterface.add_notify_session_invite_rejected]. Each event's Dictionary has [code]local_user_id[/code]: String, [code]invite_id[/code]: String, [code]target_user_id[/code]: String, [code]session_id[/code]: String.</description>
@@ -2253,8 +2256,7 @@ Each signal carries one SDK notification as a Dictionary and is named [code]&lt;
 			<description>Emitted on each event of [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-memory-monitor]EOS_UI_AddNotifyMemoryMonitor[/url], subscribed with [method EOS.UI.UIInterface.add_notify_memory_monitor].</description>
 		</signal>
 		<signal name="ui_interface_on_screen_keyboard_requested">
-)EOSGXML",
-    R"EOSGXML(			<description>Emitted on each event of [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-on-screen-keyboard-requested]EOS_UI_AddNotifyOnScreenKeyboardRequested[/url], subscribed with [method EOS.UI.UIInterface.add_notify_on_screen_keyboard_requested]. Each event's Dictionary has [code]type[/code]: int.</description>
+			<description>Emitted on each event of [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-on-screen-keyboard-requested]EOS_UI_AddNotifyOnScreenKeyboardRequested[/url], subscribed with [method EOS.UI.UIInterface.add_notify_on_screen_keyboard_requested]. Each event's Dictionary has [code]type[/code]: int.</description>
 		</signal>
 	</signals>
 </class>

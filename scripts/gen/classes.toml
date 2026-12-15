@@ -85,14 +85,18 @@ var err: Error = peer.create_server("GameSocket")
 if err == OK:
 \tmultiplayer.multiplayer_peer = peer
 [/codeblock]
-A client calls [method create_client] with the same socket name and the host's product user id, which it can read from the lobby ([member HLobby.owner_product_user_id]). Every method and signal of [code]MultiplayerPeer[/code] works as on any other peer, including [code]peer_connected[/code] and [code]peer_disconnected[/code] with Godot peer ids; the methods below map them to product user ids."""
+A client calls [method create_client] with the same socket name and the host's product user id, which it can read from the lobby ([member HLobby.owner_product_user_id]). Every method and signal of [code]MultiplayerPeer[/code] works as on any other peer, including [code]peer_connected[/code] and [code]peer_disconnected[/code] with Godot peer ids; the methods below map them to product user ids.
+
+Packets can be as large as on ENet. One of up to 1164 bytes goes out as a single EOS packet. A larger one, up to 16 MiB (16777216 bytes), is split into parts of 1158 bytes and put together again on the other side, so a large [code]@rpc[/code] argument or spawn arrives whole, and a reliable one in order with the packets around it. All parts are handed to EOS at once and must fit in its outgoing packet queue, 5 MiB by default: a packet that doesn't fit fails with one error and none of it is sent, so send less at a time or raise the limit with [method HP2P.set_packet_queue_size]. A large unreliable packet is split the same way and is lost when one of its parts is lost, as on ENet. A player on 3.0.0 can't read split packets and ignores them.
+
+EOS P2P has no [code]unreliable_ordered[/code] mode: such packets are sent reliable, and a warning says so once."""
 
 [EOSGMultiplayerPeer.members]
 get_local_user_id = "The product user id the peers use, of the user who most recently logged in with [code]EOS.Connect[/code], or an empty String when no one is logged in."
 create_server = "Starts hosting on the socket [param socket_id], with Godot peer id 1. The socket name is 1 to 32 letters and digits, the same for every player. Fails with [code]ERR_UNCONFIGURED[/code] without a logged in user, [code]ERR_ALREADY_IN_USE[/code] when the peer is already active and [code]ERR_CANT_CREATE[/code] for an invalid socket name."
-create_client = "Connects to the host whose product user id is [param remote_user_id] on the socket [param socket_id]. [code]peer_connected[/code] is emitted once the host answers. Fails with [code]ERR_INVALID_PARAMETER[/code] when [param remote_user_id] is the local user's own id."
+create_client = "Connects to the host whose product user id is [param remote_user_id] on the socket [param socket_id]. [code]peer_connected[/code] is emitted once the host answers. Fails with [code]ERR_INVALID_PARAMETER[/code] when [param remote_user_id] isn't a product user id (32 hexadecimal characters) or is the local user's own id. When the host denies the request, the peer fails to connect within about a second; when the host neither accepts nor denies it, or isn't hosting on that socket, the peer stays connecting until EOS gives up after about 45 seconds."
 create_mesh = "Starts a mesh on the socket [param socket_id], where every player connects to every other one. Add the others with [method add_mesh_peer]."
-add_mesh_peer = "Connects to [param remote_user_id] in a mesh started with [method create_mesh]."
+add_mesh_peer = "Connects to [param remote_user_id] in a mesh started with [method create_mesh]. Fails with [code]ERR_INVALID_PARAMETER[/code] when [param remote_user_id] isn't a product user id (32 hexadecimal characters) or is the local user's own id."
 get_active_mode = "Whether the peer is a server, a client or a mesh, or [constant MODE_NONE] while it isn't started."
 get_socket = "The socket name the peer was started with."
 get_peer_id = "The Godot peer id of the peer whose product user id is [param remote_user_id], or [code]0[/code] when it isn't connected."
@@ -102,7 +106,7 @@ has_user_id = "Whether a peer with the product user id [param remote_user_id] is
 get_all_peers = "Every connected peer: Godot peer ids as keys and product user ids as values."
 get_all_connection_requests = "The product user ids of the players waiting for [method accept_connection_request] or [method deny_connection_request]."
 accept_connection_request = "Accepts the connection request from [param remote_user_id]. Does nothing when there is no such request."
-deny_connection_request = "Denies the connection request from [param remote_user_id]."
+deny_connection_request = "Denies the connection request from [param remote_user_id] and closes the connection, so that player's peer fails to connect right away instead of waiting for a timeout. [signal peer_connection_closed] is emitted for it. Does nothing when there is no such request."
 accept_all_connection_requests = "Accepts every waiting connection request."
 deny_all_connection_requests = "Denies every waiting connection request."
 set_auto_accept_connection_requests = "When [param enable] is [code]true[/code] (the default), connection requests are accepted as they arrive. When [code]false[/code], they wait in [method get_all_connection_requests] until the game accepts or denies them. [signal incoming_connection_request] is emitted for each request either way."

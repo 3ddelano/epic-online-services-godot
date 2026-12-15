@@ -351,7 +351,7 @@ func _join(target: Variant, operation: String) -> bool:
 func _quick_join(settings: Dictionary, operation: String) -> bool:
 	if transport == Transport.ENET:
 		var port: int = int(settings.get("port", enet_port))
-		if _is_port_free(port) and _host_enet(settings, operation, false):
+		if _host_enet(settings, operation, false):
 			return true
 		return await _join("127.0.0.1:%d" % port, operation)
 
@@ -474,7 +474,7 @@ func _abandon_start() -> void:
 func _host_enet(settings: Dictionary, operation: String, report: bool = true) -> bool:
 	var port: int = int(settings.get("port", enet_port))
 	var peer: ENetMultiplayerPeer = ENetMultiplayerPeer.new()
-	var err: Error = peer.create_server(port, maxi(1, int(settings.get("max_players", DEFAULT_MAX_PLAYERS)) - 1))
+	var err: Error = peer.create_server(port, maxi(1, int(settings.get("max_players", DEFAULT_MAX_PLAYERS)) - 1)) if _is_port_free(port) else ERR_ALREADY_IN_USE
 	if err != OK:
 		_log_failure("Failed to host on ENet port %d: %s" % [port, error_string(err)], report)
 		return _fail(operation, EOS.Result.NoConnection, report)

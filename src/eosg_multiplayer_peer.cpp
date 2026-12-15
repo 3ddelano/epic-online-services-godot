@@ -19,6 +19,7 @@
 
 #include "eosg_multiplayer_peer.h"
 #include "eosg_packet_peer_mediator.h"
+#include "godot_cpp/classes/time.hpp"
 #include "godot_cpp/variant/char_utils.hpp"
 #include "ieos.h"
 
@@ -28,6 +29,19 @@ EOS_ProductUserId EOSGMultiplayerPeer::s_local_user_id = nullptr;
 
 static EOS_HP2P _p2p() {
     return IEOS::get_singleton()->get_p2p_interface();
+}
+
+static void _encode_uint16(uint8_t *buffer, uint16_t value) {
+    buffer[0] = value & 0xff;
+    buffer[1] = value >> 8;
+}
+
+static uint16_t _decode_uint16(const uint8_t *buffer) {
+    return static_cast<uint16_t>(buffer[0] | (buffer[1] << 8));
+}
+
+static uint64_t _fragment_key(uint32_t peer_id, uint8_t channel, uint16_t message_id) {
+    return (static_cast<uint64_t>(peer_id) << 24) | (static_cast<uint64_t>(channel) << 16) | message_id;
 }
 
 void EOSGMultiplayerPeer::_bind_methods() {
@@ -110,6 +124,7 @@ Error EOSGMultiplayerPeer::create_server(const String &socket_id) {
  ****************************************/
 Error EOSGMultiplayerPeer::create_client(const String &socket_id, const String &remote_user_id) {
     ERR_FAIL_NULL_V_MSG(s_local_user_id, ERR_UNCONFIGURED, "Failed to create client. Local user id has not been set.");
+    ERR_FAIL_COND_V_MSG(!_is_valid_user_id(remote_user_id), ERR_INVALID_PARAMETER, "Failed to create client. remote_user_id is not a product user id: it has 32 hexadecimal characters.");
     ERR_FAIL_COND_V_MSG(remote_user_id == get_local_user_id(), ERR_INVALID_PARAMETER, "Failed to create client. remote_user_id is the local user's own id; pass the host's product user id.");
     ERR_FAIL_COND_V_MSG(_is_active(), ERR_ALREADY_IN_USE, "Failed to create client. Multiplayer instance is already active.");
 
@@ -190,6 +205,7 @@ Error EOSGMultiplayerPeer::create_mesh(const String &socket_id) {
  ****************************************/
 Error EOSGMultiplayerPeer::add_mesh_peer(const String &remote_user_id) {
     ERR_FAIL_NULL_V_MSG(s_local_user_id, ERR_UNCONFIGURED, "Failed to add mesh peer. Local user id has not been set.");
+    ERR_FAIL_COND_V_MSG(!_is_valid_user_id(remote_user_id), ERR_INVALID_PARAMETER, "Failed to add mesh peer. remote_user_id is not a product user id: it has 32 hexadecimal characters.");
     ERR_FAIL_COND_V_MSG(remote_user_id == get_local_user_id(), ERR_INVALID_PARAMETER, "Failed to add mesh peer. remote_user_id is the local user's own id.");
     ERR_FAIL_COND_V_MSG(active_mode != MODE_MESH, ERR_UNCONFIGURED, "Failed to add mesh peer. Multiplayer instance is not in mesh mode.");
     ERR_FAIL_COND_V_MSG(has_user_id(remote_user_id), ERR_ALREADY_EXISTS, "Failed to add mesh peer. Already connected to peer");
@@ -294,6 +310,7 @@ void EOSGMultiplayerPeer::_clear_peer_packet_queue(int p_id) {
     ERR_FAIL_COND_MSG(!peers.has(p_id), "Failed to clear packet queue for peer. Peer was not found.");
 
     socket.clear_packets_from_peer(p_id);
+    _clear_fragments_from_peer(p_id);
     String remote_user_id = eosg_product_user_id_to_string(peers[p_id]);
     EOSGPacketPeerMediator::get_singleton()->clear_packets_from_remote_user(socket.get_name(), remote_user_id);
 }
@@ -396,6 +413,15 @@ void EOSGMultiplayerPeer::deny_connection_request(const String &remote_user) {
     if (!_find_connection_request(remote_user, remote_user_id))
         return;
 
+    EOS_P2P_AcceptConnectionOptions accept_options;
+    accept_options.ApiVersion = EOS_P2P_ACCEPTCONNECTION_API_LATEST;
+    accept_options.LocalUserId = s_local_user_id;
+    accept_options.RemoteUserId = remote_user_id;
+    accept_options.SocketId = socket.get_id();
+    if (_p2p()) {
+        EOS_P2P_AcceptConnection(_p2p(), &accept_options);
+    }
+
     EOS_P2P_CloseConnectionOptions options;
     options.ApiVersion = EOS_P2P_CLOSECONNECTION_API_LATEST;
     options.LocalUserId = s_local_user_id;
@@ -405,6 +431,7 @@ void EOSGMultiplayerPeer::deny_connection_request(const String &remote_user) {
 
     ERR_FAIL_COND_MSG(result == EOS_EResult::EOS_InvalidParameters, "Failed to deny connection. Invalid parameters.");
 
+    EOSGPacketPeerMediator::get_singleton()->clear_packets_from_remote_user(socket.get_name(), remote_user);
     pending_connection_requests.erase(remote_user_id);
 }
 
@@ -470,7 +497,7 @@ Error EOSGMultiplayerPeer::_put_packet(const uint8_t *p_buffer, int32_t p_buffer
     ERR_FAIL_COND_V_MSG(!_is_active(), ERR_UNCONFIGURED, "The multiplayer instance isn't currently active.");
     ERR_FAIL_COND_V_MSG(connection_status != CONNECTION_CONNECTED, ERR_UNCONFIGURED, "The multiplayer instance isn't currently connected");
     ERR_FAIL_COND_V_MSG(target_peer != 0 && !peers.has(ABS(target_peer)), ERR_INVALID_PARAMETER, vformat("Invalid target peer: %d", target_peer));
-    ERR_FAIL_COND_V_MSG(p_buffer_size > _get_max_packet_size(), ERR_UNAVAILABLE, "Failed to send packet. Packet size exceeds limits.");
+    ERR_FAIL_COND_V_MSG(p_buffer_size > _get_max_packet_size(), ERR_UNAVAILABLE, vformat("Failed to send packet. Its %d bytes exceed the limit of %d bytes.", p_buffer_size, _get_max_packet_size()));
     ERR_FAIL_COND_V(active_mode == MODE_CLIENT && !peers.has(1), ERR_BUG);
 
     TransferMode mode = _get_transfer_mode();
@@ -481,30 +508,203 @@ Error EOSGMultiplayerPeer::_put_packet(const uint8_t *p_buffer, int32_t p_buffer
         channel = CH_MAX + tr_channel - 1;
     }
 
+    ERR_FAIL_COND_V_MSG(p_buffer_size < 0, ERR_INVALID_PARAMETER, "Failed to send packet. Buffer size is negative.");
+    if (p_buffer_size > EOS_P2P_MAX_PACKET_SIZE - PACKET_HEADER_SIZE) {
+        return _send_fragmented(p_buffer, p_buffer_size, reliability, channel);
+    }
+
     EOSGPacket packet;
     packet.set_sender(unique_id);
     packet.set_reliability(reliability);
     packet.set_channel(channel);
     packet.set_event(EVENT_STORE_PACKET);
-    ERR_FAIL_COND_V_MSG(p_buffer_size < 0, ERR_INVALID_PARAMETER, "Failed to send packet. Buffer size is negative.");
     Error store_result = packet.store_payload(p_buffer, p_buffer_size);
     ERR_FAIL_COND_V_MSG(store_result != OK, store_result, "Failed to send packet. Payload is too large.");
     packet.prepare();
 
-    Error result;
+    return _send(packet);
+}
+
+Error EOSGMultiplayerPeer::_send(const EOSGPacket &packet) {
     if (_is_server() || active_mode == MODE_MESH) {
         if (target_peer == 0) {
-            result = _broadcast(packet);
-        } else if (target_peer < 0) {
-            int exclude = ABS(target_peer);
-            result = _broadcast(packet, exclude);
-        } else {
-            result = _send_to(peers[target_peer], packet);
+            return _broadcast(packet);
         }
-    } else {
-        result = _send_to(peers[1], packet);
+        if (target_peer < 0) {
+            return _broadcast(packet, ABS(target_peer));
+        }
+        return _send_to(peers[target_peer], packet);
     }
-    return result;
+    return _send_to(peers[1], packet);
+}
+
+Error EOSGMultiplayerPeer::_send_fragmented(const uint8_t *p_buffer, int32_t p_buffer_size, EOS_EPacketReliability reliability, uint8_t channel) {
+    const int32_t count = (p_buffer_size + FRAGMENT_PAYLOAD_SIZE - 1) / FRAGMENT_PAYLOAD_SIZE;
+    const uint16_t message_id = next_fragment_message_id++;
+    const int32_t fragment_header_size = INDEX_FRAGMENT_DATA - INDEX_FRAGMENT_MESSAGE_ID;
+
+    EOS_P2P_GetPacketQueueInfoOptions queue_options;
+    queue_options.ApiVersion = EOS_P2P_GETPACKETQUEUEINFO_API_LATEST;
+    EOS_P2P_PacketQueueInfo queue = {};
+    if (_p2p() && EOS_P2P_GetPacketQueueInfo(_p2p(), &queue_options, &queue) == EOS_EResult::EOS_Success && queue.OutgoingPacketQueueMaxSizeBytes != EOS_P2P_MAX_QUEUE_SIZE_UNLIMITED) {
+        uint64_t recipients = 1;
+        if ((_is_server() || active_mode == MODE_MESH) && target_peer <= 0) {
+            recipients = peers.size() - (target_peer < 0 && peers.has(ABS(target_peer)) ? 1 : 0);
+        }
+        const uint64_t needed_bytes = recipients * count * EOS_P2P_MAX_PACKET_SIZE;
+        ERR_FAIL_COND_V_MSG(queue.OutgoingPacketQueueCurrentSizeBytes + needed_bytes > queue.OutgoingPacketQueueMaxSizeBytes, ERR_OUT_OF_MEMORY, vformat("Failed to send packet. Its %d bytes don't fit in the outgoing EOS P2P packet queue, which holds %d of at most %d bytes. Send less at a time, or raise the limit with HP2P.set_packet_queue_size().", p_buffer_size, queue.OutgoingPacketQueueCurrentSizeBytes, queue.OutgoingPacketQueueMaxSizeBytes));
+    }
+
+    uint8_t fragment[EOS_P2P_MAX_PACKET_SIZE - PACKET_HEADER_SIZE];
+    _encode_uint16(fragment + INDEX_FRAGMENT_MESSAGE_ID - PACKET_HEADER_SIZE, message_id);
+    _encode_uint16(fragment + INDEX_FRAGMENT_COUNT - PACKET_HEADER_SIZE, static_cast<uint16_t>(count));
+
+    for (int32_t index = 0; index < count; index++) {
+        const int32_t offset = index * FRAGMENT_PAYLOAD_SIZE;
+        const int32_t size = MIN(static_cast<int32_t>(FRAGMENT_PAYLOAD_SIZE), p_buffer_size - offset);
+        _encode_uint16(fragment + INDEX_FRAGMENT_INDEX - PACKET_HEADER_SIZE, static_cast<uint16_t>(index));
+        memcpy(fragment + fragment_header_size, p_buffer + offset, size);
+
+        EOSGPacket packet;
+        packet.set_sender(unique_id);
+        packet.set_reliability(reliability);
+        packet.set_channel(channel);
+        packet.set_event(EVENT_FRAGMENT);
+        packet.store_payload(fragment, fragment_header_size + size);
+        packet.prepare();
+
+        Error result = _send(packet);
+        if (result != OK) {
+            return result;
+        }
+    }
+    return OK;
+}
+
+void EOSGMultiplayerPeer::_receive_fragment(const uint8_t *packet, int32_t packet_size, uint32_t peer_id, uint8_t channel) {
+    if (packet_size <= INDEX_FRAGMENT_DATA) {
+        return;
+    }
+    const uint16_t message_id = _decode_uint16(packet + INDEX_FRAGMENT_MESSAGE_ID);
+    const uint16_t index = _decode_uint16(packet + INDEX_FRAGMENT_INDEX);
+    const uint16_t count = _decode_uint16(packet + INDEX_FRAGMENT_COUNT);
+    const int32_t size = packet_size - INDEX_FRAGMENT_DATA;
+    if (count < 2 || count > MAX_FRAGMENT_COUNT || index >= count || size > FRAGMENT_PAYLOAD_SIZE) {
+        return;
+    }
+    const bool is_last = index == count - 1;
+    if (!is_last && size != FRAGMENT_PAYLOAD_SIZE) {
+        return;
+    }
+
+    const EOS_EPacketReliability reliability = static_cast<EOS_EPacketReliability>(packet[INDEX_TRANSFER_MODE]);
+    const bool reliable = reliability != EOS_EPacketReliability::EOS_PR_UnreliableUnordered;
+    const uint64_t key = _fragment_key(peer_id, channel, message_id);
+    const uint64_t now_msec = Time::get_singleton()->get_ticks_msec();
+
+    HashMap<uint64_t, FragmentedPacket>::Iterator found = incoming_fragments.find(key);
+    if (found != incoming_fragments.end() && (found->value.count != count || found->value.reliable != reliable)) {
+        incoming_fragments.erase(key);
+        found = incoming_fragments.end();
+    }
+    if (found == incoming_fragments.end()) {
+        _make_room_for_fragments(peer_id, channel, reliable, now_msec);
+        FragmentedPacket started;
+        started.data.resize(count * FRAGMENT_PAYLOAD_SIZE);
+        started.received.resize(count);
+        started.received.fill(0);
+        started.count = count;
+        started.reliable = reliable;
+        started.started_msec = now_msec;
+        found = incoming_fragments.insert(key, started);
+    }
+
+    FragmentedPacket &message = found->value;
+    if (message.received[index] != 0) {
+        return;
+    }
+    memcpy(message.data.ptrw() + index * FRAGMENT_PAYLOAD_SIZE, packet + INDEX_FRAGMENT_DATA, size);
+    message.received.ptrw()[index] = 1;
+    message.received_count++;
+    if (is_last) {
+        message.last_fragment_size = size;
+    }
+    if (message.received_count < count) {
+        return;
+    }
+
+    EOSGPacket complete;
+    complete.store_payload(message.data.ptr(), (count - 1) * FRAGMENT_PAYLOAD_SIZE + message.last_fragment_size);
+    complete.set_event(EVENT_STORE_PACKET);
+    complete.set_sender(peer_id);
+    complete.set_reliability(reliability);
+    complete.set_channel(channel);
+    incoming_fragments.erase(key);
+    socket.push_packet(complete);
+}
+
+void EOSGMultiplayerPeer::_make_room_for_fragments(uint32_t peer_id, uint8_t channel, bool reliable, uint64_t now_msec) {
+    const uint64_t stream = _fragment_key(peer_id, channel, 0) >> 16;
+    List<uint64_t> stale;
+    for (KeyValue<uint64_t, FragmentedPacket> &E : incoming_fragments) {
+        if (E.value.reliable) {
+            if (reliable && (E.key >> 16) == stream) {
+                stale.push_back(E.key);
+            }
+        } else if (now_msec - E.value.started_msec > UNRELIABLE_FRAGMENT_TIMEOUT_MSEC) {
+            stale.push_back(E.key);
+        }
+    }
+    for (const uint64_t &key : stale) {
+        incoming_fragments.erase(key);
+    }
+    if (reliable) {
+        return;
+    }
+
+    while (true) {
+        int64_t waiting_bytes = 0;
+        uint64_t oldest_key = 0;
+        uint64_t oldest_msec = UINT64_MAX;
+        for (KeyValue<uint64_t, FragmentedPacket> &E : incoming_fragments) {
+            if (E.value.reliable || (E.key >> 24) != peer_id) {
+                continue;
+            }
+            waiting_bytes += E.value.data.size();
+            if (E.value.started_msec < oldest_msec) {
+                oldest_msec = E.value.started_msec;
+                oldest_key = E.key;
+            }
+        }
+        if (waiting_bytes <= MAX_FRAGMENTED_PACKET_SIZE) {
+            return;
+        }
+        incoming_fragments.erase(oldest_key);
+    }
+}
+
+void EOSGMultiplayerPeer::_clear_fragments_from_peer(uint32_t peer_id) {
+    List<uint64_t> keys;
+    for (KeyValue<uint64_t, FragmentedPacket> &E : incoming_fragments) {
+        if ((E.key >> 24) == peer_id) {
+            keys.push_back(E.key);
+        }
+    }
+    for (const uint64_t &key : keys) {
+        incoming_fragments.erase(key);
+    }
+}
+
+bool EOSGMultiplayerPeer::_is_valid_user_id(const String &user_id) {
+    if (user_id.length() != EOS_PRODUCTUSERID_MAX_LENGTH) {
+        return false;
+    }
+    for (int i = 0; i < user_id.length(); i++) {
+        if (!is_hex_digit(user_id[i])) {
+            return false;
+        }
+    }
+    return true;
 }
 
 int32_t EOSGMultiplayerPeer::_get_available_packet_count() const {
@@ -512,7 +712,7 @@ int32_t EOSGMultiplayerPeer::_get_available_packet_count() const {
 }
 
 int32_t EOSGMultiplayerPeer::_get_max_packet_size() const {
-    return EOS_P2P_MAX_PACKET_SIZE - PACKET_HEADER_SIZE;
+    return MAX_FRAGMENTED_PACKET_SIZE;
 }
 
 int32_t EOSGMultiplayerPeer::_get_packet_channel() const {
@@ -537,7 +737,7 @@ int32_t EOSGMultiplayerPeer::_get_transfer_channel() const {
 
 void EOSGMultiplayerPeer::_set_transfer_mode(MultiplayerPeer::TransferMode p_mode) {
     if (p_mode == TRANSFER_MODE_UNRELIABLE_ORDERED) {
-        WARN_PRINT("EOSGMultiplayerPeer does not support unreliable ordered. Setting to reliable instead.");
+        WARN_PRINT_ONCE("EOSGMultiplayerPeer does not support unreliable ordered. Setting to reliable instead.");
         transfer_mode = TRANSFER_MODE_RELIABLE;
         return;
     }
@@ -605,6 +805,14 @@ void EOSGMultiplayerPeer::_poll() {
                 socket.push_packet(packet);
                 break;
             }
+            case Event::EVENT_FRAGMENT: {
+                uint32_t peer_id = *reinterpret_cast<uint32_t *>(data_ptr->ptrw() + INDEX_PEER_ID);
+                if (!peers.has(peer_id) || get_peer_id(packet_data.get_sender()) != static_cast<int>(peer_id)) {
+                    continue;
+                }
+                _receive_fragment(data_ptr->ptr(), packet_data.size(), peer_id, static_cast<uint8_t>(packet_data.get_channel()));
+                break;
+            }
             case Event::EVENT_RECIEVE_PEER_ID: {
                 ERR_CONTINUE_MSG(active_mode == MODE_CLIENT && connection_status == CONNECTION_CONNECTED, "Client has recieved a EVENT_RECIEVE_PEER_ID packet when already connected. This shouldn't have happened!");
 
@@ -626,6 +834,7 @@ void EOSGMultiplayerPeer::_poll() {
 
                 if (has_user_id(packet_data.get_sender())) {
                     int old_id = get_peer_id(packet_data.get_sender());
+                    _clear_fragments_from_peer(old_id);
                     peers.erase(old_id);
                     emit_signal("peer_disconnected", old_id);
                 }
@@ -657,6 +866,7 @@ void EOSGMultiplayerPeer::_close() {
         socket.clear_packet_queue();
     }
     peers.clear();
+    incoming_fragments.clear();
     active_mode = MODE_NONE;
     connection_status = CONNECTION_DISCONNECTED;
     pending_connection_requests.clear();

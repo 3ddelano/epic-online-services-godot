@@ -29,7 +29,8 @@ private:
     enum Event {
         EVENT_STORE_PACKET,
         EVENT_RECIEVE_PEER_ID,
-        EVENT_MESH_CONNECTION_REQUEST
+        EVENT_MESH_CONNECTION_REQUEST,
+        EVENT_FRAGMENT
     };
 
     enum {
@@ -37,6 +38,17 @@ private:
         INDEX_TRANSFER_MODE = 1,
         INDEX_PEER_ID = 2,
         INDEX_PAYLOAD_DATA = 6,
+        INDEX_FRAGMENT_MESSAGE_ID = 6,
+        INDEX_FRAGMENT_INDEX = 8,
+        INDEX_FRAGMENT_COUNT = 10,
+        INDEX_FRAGMENT_DATA = 12,
+    };
+
+    enum {
+        FRAGMENT_PAYLOAD_SIZE = EOS_P2P_MAX_PACKET_SIZE - INDEX_FRAGMENT_DATA,
+        MAX_FRAGMENTED_PACKET_SIZE = 1 << 24,
+        MAX_FRAGMENT_COUNT = (MAX_FRAGMENTED_PACKET_SIZE + FRAGMENT_PAYLOAD_SIZE - 1) / FRAGMENT_PAYLOAD_SIZE,
+        UNRELIABLE_FRAGMENT_TIMEOUT_MSEC = 10000,
     };
 
     enum {
@@ -194,7 +206,24 @@ private:
         }
     };
 
+    struct FragmentedPacket {
+        PackedByteArray data;
+        PackedByteArray received;
+        uint64_t started_msec = 0;
+        int32_t last_fragment_size = 0;
+        uint16_t count = 0;
+        uint16_t received_count = 0;
+        bool reliable = false;
+    };
+
     _FORCE_INLINE_ bool _is_active() const { return active_mode != MODE_NONE; }
+
+    static bool _is_valid_user_id(const String &user_id);
+    Error _send(const EOSGPacket &packet);
+    Error _send_fragmented(const uint8_t *p_buffer, int32_t p_buffer_size, EOS_EPacketReliability reliability, uint8_t channel);
+    void _receive_fragment(const uint8_t *packet, int32_t packet_size, uint32_t peer_id, uint8_t channel);
+    void _make_room_for_fragments(uint32_t peer_id, uint8_t channel, bool reliable, uint64_t now_msec);
+    void _clear_fragments_from_peer(uint32_t peer_id);
 
     Error _broadcast(const EOSGPacket &packet, int exclude = 0);
     Error _send_to(const EOS_ProductUserId &remote_peer, const EOSGPacket &packet);
@@ -218,7 +247,10 @@ private:
     bool refusing_connections = false;
     bool polling = false;
 
+    uint16_t next_fragment_message_id = 0;
+
     HashMap<uint32_t, EOS_ProductUserId> peers;
+    HashMap<uint64_t, FragmentedPacket> incoming_fragments;
 
     EOSGSocket socket;
     List<EOS_ProductUserId> pending_connection_requests;
