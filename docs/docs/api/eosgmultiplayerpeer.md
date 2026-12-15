@@ -26,6 +26,10 @@ if err == OK:
 
 A client calls [`create_client()`](#create_client) with the same socket name and the host's product user id, which it can read from the lobby ([`HLobby.owner_product_user_id`](../heos/hlobby.md#owner_product_user_id)). Every method and signal of `MultiplayerPeer` works as on any other peer, including `peer_connected` and `peer_disconnected` with Godot peer ids; the methods below map them to product user ids.
 
+Packets can be as large as on ENet. One of up to 1164 bytes goes out as a single EOS packet. A larger one, up to 16 MiB (16777216 bytes), is split into parts of 1158 bytes and put together again on the other side, so a large `@rpc` argument or spawn arrives whole, and a reliable one in order with the packets around it. All parts are handed to EOS at once and must fit in its outgoing packet queue, 5 MiB by default: a packet that doesn't fit fails with one error and none of it is sent, so send less at a time or raise the limit with [`HP2P.set_packet_queue_size()`](../heos/hp2p.md#set_packet_queue_size). A large unreliable packet is split the same way and is lost when one of its parts is lost, as on ENet. A player on 3.0.0 can't read split packets and ignores them.
+
+EOS P2P has no `unreliable_ordered` mode: such packets are sent reliable, and a warning says so once.
+
 ## Methods
 
 | Returns | Method |
@@ -127,7 +131,7 @@ Accepts the connection request from `remote_user_id`. Does nothing when there is
 func add_mesh_peer(remote_user_id: String) -> Error
 ```
 
-Connects to `remote_user_id` in a mesh started with [`create_mesh()`](#create_mesh).
+Connects to `remote_user_id` in a mesh started with [`create_mesh()`](#create_mesh). Fails with `ERR_INVALID_PARAMETER` when `remote_user_id` isn't a product user id (32 hexadecimal characters) or is the local user's own id.
 
 ### create_client {#create_client}
 
@@ -135,7 +139,7 @@ Connects to `remote_user_id` in a mesh started with [`create_mesh()`](#create_me
 func create_client(socket_id: String, remote_user_id: String) -> Error
 ```
 
-Connects to the host whose product user id is `remote_user_id` on the socket `socket_id`. `peer_connected` is emitted once the host answers. Fails with `ERR_INVALID_PARAMETER` when `remote_user_id` is the local user's own id.
+Connects to the host whose product user id is `remote_user_id` on the socket `socket_id`. `peer_connected` is emitted once the host answers. Fails with `ERR_INVALID_PARAMETER` when `remote_user_id` isn't a product user id (32 hexadecimal characters) or is the local user's own id. When the host denies the request, the peer fails to connect within about a second; when the host neither accepts nor denies it, or isn't hosting on that socket, the peer stays connecting until EOS gives up after about 45 seconds.
 
 ### create_mesh {#create_mesh}
 
@@ -167,7 +171,7 @@ Denies every waiting connection request.
 func deny_connection_request(remote_user_id: String) -> void
 ```
 
-Denies the connection request from `remote_user_id`.
+Denies the connection request from `remote_user_id` and closes the connection, so that player's peer fails to connect right away instead of waiting for a timeout. [`peer_connection_closed`](#peer_connection_closed) is emitted for it. Does nothing when there is no such request.
 
 ### get_active_mode {#get_active_mode}
 
