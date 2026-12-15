@@ -43,7 +43,7 @@ public static partial class HStorage
     public static long ChunkLengthBytes { get => Node.Get("chunk_length_bytes").AsInt64(); set => Node.Set("chunk_length_bytes", value); }
 
     /// <summary>
-    /// Saves <paramref name="data"/> to the local player's cloud file <paramref name="fileName"/>, replacing it if it exists. Returns <c>true</c> when it worked.<br/> <paramref name="data"/> is stored with <c>@GlobalScope.var_to_bytes()</c>, so it can hold any built-in type (numbers, strings, vectors, arrays, dictionaries, packed arrays) but not objects: an <c>Object</c> fails with <c>EOS.Result.InvalidParameters</c>. <see cref="LoadAsync"/> reads it back without allowing objects, so a file can never run code.
+    /// Saves <paramref name="data"/> to the local player's cloud file <paramref name="fileName"/>, replacing it if it exists. Returns <c>true</c> when it worked.<br/> <paramref name="data"/> is stored with <c>@GlobalScope.var_to_bytes()</c>, so it can hold any built-in type (numbers, strings, vectors, arrays, dictionaries, packed arrays) but not objects: an <c>Object</c> anywhere in it, such as a value or key of a <c>Dictionary</c> or an element of an <c>Array</c>, fails with <c>EOS.Result.InvalidParameters</c> before anything is saved, and the log says where the object is. So does a value nested more than 64 levels deep. <see cref="LoadAsync"/> reads it back without allowing objects, so a file can never run code.
     /// </summary>
     public static async Task<bool> SaveAsync(string fileName, Variant data) => (await Heos.Await(Node, Node.Call("save_async", fileName, data))).AsBool();
 

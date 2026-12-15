@@ -16,7 +16,7 @@ if loaded == null and HStorage.last_result == EOS.Result.NotFound:
 
 ## Save, load and list files
 
-- `save_async(file_name, data)` stores any built-in value (numbers, strings, vectors, arrays, dictionaries) with `var_to_bytes()`, and `load_async(file_name)` reads it back. Objects are not saved, and `load_async()` never decodes one, so a save file cannot run code.
+- `save_async(file_name, data)` stores any built-in value (numbers, strings, vectors, arrays, dictionaries) with `var_to_bytes()`, and `load_async(file_name)` reads it back. Objects are not saved: a value with an `Object` anywhere in it, like a node in a Dictionary or an Array of resources, fails with `InvalidParameters` before anything is stored, and the log says where the object is (`data["player"] is an Object`). Save its values instead, like a Dictionary of its properties. `load_async()` never decodes an object, so a save file cannot run code.
 - `save_bytes_async()` and `load_bytes_async()` store and read raw bytes, for your own format.
 - `list_async()` returns the player's files as `HStorageFile` (name, size, MD5 hash, last modified time). `get_file_async()`, `exists_async()`, `copy_async()` and `delete_async()` work on one file.
 - `list_title_files_async(tags)` and `load_title_file_async(file_name)` read Title Storage files, which you upload in the Developer Portal.
