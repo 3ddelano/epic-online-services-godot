@@ -143,7 +143,7 @@ func _after_peer_left(player_name: String) -> void:
 		toast("%s left the match." % player_name)
 	elif HMultiplayer.get_peer_ids().is_empty() and is_step_done("partner"):
 		step("partner").set_state(StepRow.State.TODO)
-		waiting("partner", "%s left the lobby. Waiting for %s to connect" % [player_name, partner_name()])
+		waiting("partner", "%s left the %s. Waiting for %s to connect" % [player_name, "game" if _enet() else "lobby", partner_name()])
 
 
 func _start() -> void:
@@ -168,15 +168,21 @@ func _find() -> void:
 		return
 	waiting("find", "Searching")
 	_results.clear()
+	var joined_id := HMultiplayer.lobby.lobby_id if HMultiplayer.lobby else ""
+	var already_in := false
 	#region find
 	var lobbies = await HLobbies.search_by_product_user_id_async(host_id)
 	for lobby: HLobby in lobbies if lobbies else []:
 		if lobby.bucket_id != BUCKET:
 			continue
-		_results.add_row([short_id(lobby.lobby_id), lobby.get_attribute_value(MyNetwork.MAP_ATTRIBUTE_KEY, "-"), "%d / %d" % [lobby.max_members - lobby.open_slots, lobby.max_members], small_button("Join", _join.bind(lobby))])
+		var joined := lobby.lobby_id == joined_id
+		already_in = already_in or joined
+		_results.add_row([short_id(lobby.lobby_id), lobby.get_attribute_value(MyNetwork.MAP_ATTRIBUTE_KEY, "-"), "%d / %d" % [lobby.max_members - lobby.open_slots, lobby.max_members], "Joined" if joined else small_button("Join", _join.bind(lobby))])
 	#endregion
 	if _results.row_count() == 0:
 		failed("find", "No match lobby from Player 1 yet. Host one in Player 1's window, then search again.")
+	elif already_in:
+		done("find", "You already joined this lobby (%s)." % short_id(joined_id))
 	else:
 		done("find", "Found Player 1's lobby. Use Join.")
 
@@ -268,6 +274,7 @@ func _clear_results() -> void:
 func _end() -> void:
 	waiting("back", "Closing")
 	_leave_match()
+	_clear_results()
 	var closed := true
 	#region back
 	if HMultiplayer.is_active():

@@ -7,6 +7,7 @@ const MAP_KEY := "LEVEL"
 var _lobby_id := ""
 var _invite_id := ""
 var _host_left := false
+var _guest_id := ""
 var _map: OptionButton
 var _members: DataTable
 
@@ -146,7 +147,9 @@ func _promote() -> void:
 	opts.target_user_id = partner_user_id()
 	var ret: Dictionary = await track(EOS.Lobby.LobbyInterface.promote_member(opts), "promote_member").completed
 	#endregion
-	if not ok(ret):
+	if ret.get("result_code") == EOS.Result.NotFound:
+		failed("promote", "Failed: NotFound. %s is not in the lobby. Send the invite again and wait for them to join." % partner_name())
+	elif not ok(ret):
 		failed("promote", ret)
 
 
@@ -232,9 +235,15 @@ func _on_member_status(data: Dictionary) -> void:
 	var target: String = data.target_user_id
 	if not guest:
 		if target == partner_user_id() and status == EOS.Lobby.LobbyMemberStatus.Joined:
+			_guest_id = target
 			done("joined", "lobby_member_status_received: %s joined." % who(target))
 		elif target == partner_user_id() and status == EOS.Lobby.LobbyMemberStatus.Promoted:
 			done("promote", "%s is the owner now." % who(target))
+		elif target == _guest_id and status in [EOS.Lobby.LobbyMemberStatus.Left, EOS.Lobby.LobbyMemberStatus.Disconnected, EOS.Lobby.LobbyMemberStatus.Kicked]:
+			_guest_id = ""
+			if not is_step_done("promote"):
+				step("invite").set_state(StepRow.State.TODO)
+				failed("joined", "lobby_member_status_received: %s left the lobby. Send the invite again to bring them back." % partner_name())
 	elif target != local_user_id() and status in [EOS.Lobby.LobbyMemberStatus.Left, EOS.Lobby.LobbyMemberStatus.Disconnected, EOS.Lobby.LobbyMemberStatus.Kicked]:
 		_host_left = true
 		if not is_step_done("see_map"):

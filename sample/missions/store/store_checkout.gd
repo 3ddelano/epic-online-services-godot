@@ -1,5 +1,7 @@
 extends Mission
 
+const NO_ACCOUNT_HINT := "Ecom calls act for an Epic account and this player has none. Sign out and sign in with Dev Auth, Account Portal or Persistent Auth."
+
 var _offers: Array[Dictionary] = []
 var _offer_pick: OptionButton
 var _entitlements: Array[Dictionary] = []
@@ -61,7 +63,7 @@ func _query_offers() -> void:
 				offers.append(copy_ret.offer)
 	#endregion
 	if not ok(ret):
-		failed("offers", "query_offers failed: %s. This product needs store offers set up in the Developer Portal. You can still read entitlements below." % result_text(ret))
+		failed("offers", "query_offers failed: %s. %s" % [result_text(ret), NO_ACCOUNT_HINT if not HAuth.has_epic_account() else "This product needs store offers set up in the Developer Portal. You can still read entitlements below."])
 		skip("checkout", "Skipped: no offers loaded.")
 		return
 	_offers = offers
@@ -113,7 +115,7 @@ func _query_entitlements() -> void:
 				entitlements.append(copy_ret.entitlement)
 	#endregion
 	if not ok(ret):
-		failed("entitlements", "query_entitlements failed: %s" % result_text(ret))
+		failed("entitlements", "query_entitlements failed: %s.%s" % [result_text(ret), "" if HAuth.has_epic_account() else " " + NO_ACCOUNT_HINT])
 		return
 	_entitlements = entitlements
 	_entitlement_table.clear()

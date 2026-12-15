@@ -24,7 +24,9 @@ func _log(msg: String):
 func _ready() -> void:
 	var err = peer.create_server(PORT)
 	if err != OK:
-		_log("Failed to create ENet server %s (%d)" % [error_string(err), err])
+		_log("Could not start the ENet server on port %d: %s (%d). Is another server already running? Stopping without creating a session." % [PORT, error_string(err), err])
+		get_tree().quit(1)
+		return
 	multiplayer.multiplayer_peer = peer
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	
