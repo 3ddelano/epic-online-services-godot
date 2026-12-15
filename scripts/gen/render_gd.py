@@ -9,6 +9,7 @@ END = "#endregion"
 
 GD_TYPES = GODOT_TYPES
 GD_DEFAULTS = {"product_user_id": "EOS.get_local_product_user_id()", "epic_account_id": "EOS.get_local_epic_account_id()"}
+GD_DEFAULT_CODE = {"product_user_id": "_LocalUser.product_user_id()", "epic_account_id": "_LocalUser.epic_account_id()"}
 NULLABLE_TYPES = ("vec3f", "quat")
 HIDDEN_FIELDS = ("access_token", "client_secret", "encryption_key", "json_web_token", "nsa_id_token", "participant_token", "refresh_token", "token")
 
@@ -115,7 +116,7 @@ def _var(option):
     if option.optional and option.type in NULLABLE_TYPES or option.nullable:
         return f"var {option.name} = null"
     if option.default:
-        return f"var {option.name}: {GD_TYPES[option.type]} = {GD_DEFAULTS[option.type]}"
+        return f"var {option.name}: {GD_TYPES[option.type]} = {GD_DEFAULT_CODE[option.type]}"
     if option.enum and isinstance(option.default_constant, int):
         return f"var {option.name}: {option.enum.name} = {option.default_constant}"
     if isinstance(option.default_constant, int):
@@ -248,7 +249,7 @@ def _interface_function(iface, function):
 def _function_body(function):
     result = return_type(function)
     if function.args is not None:
-        params = ", ".join(f"{a.name}: {a.enum.name if a.enum else GD_TYPES[a.type]}" + (f" = {GD_DEFAULTS[a.type]}" if a.default else "") for a in function.args)
+        params = ", ".join(f"{a.name}: {a.enum.name if a.enum else GD_TYPES[a.type]}" + (f" = {GD_DEFAULT_CODE[a.type]}" if a.default else "") for a in function.args)
         call = f"IEOS.{function.godot_name}({', '.join(a.name for a in function.args)})"
         return [
             f"\t\tstatic func {function.short_name}({params}) -> {result}:",
@@ -258,7 +259,7 @@ def _function_body(function):
     options_class = function.options_class
     default = not function.options and all(a.default for a in function.extra_args)
     params = [f"options: {options_class}" + (f" = {options_class}.new()" if default else "")]
-    params += [f"{a.name}: {GD_TYPES[a.type]}" + (f" = {GD_DEFAULTS[a.type]}" if a.default else "") for a in function.extra_args]
+    params += [f"{a.name}: {GD_TYPES[a.type]}" + (f" = {GD_DEFAULT_CODE[a.type]}" if a.default else "") for a in function.extra_args]
     result = return_type(function)
     return [
         f"\t\tstatic func {function.short_name}({', '.join(params)}) -> {result}:",
