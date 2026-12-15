@@ -19,9 +19,9 @@
 
 #include "eosg_multiplayer_peer.h"
 #include "eosg_packet_peer_mediator.h"
-#include "godot_cpp/classes/time.hpp"
 #include "godot_cpp/variant/char_utils.hpp"
 #include "ieos.h"
+#include <chrono>
 
 using namespace godot;
 
@@ -600,7 +600,7 @@ void EOSGMultiplayerPeer::_receive_fragment(const uint8_t *packet, int32_t packe
     const EOS_EPacketReliability reliability = static_cast<EOS_EPacketReliability>(packet[INDEX_TRANSFER_MODE]);
     const bool reliable = reliability != EOS_EPacketReliability::EOS_PR_UnreliableUnordered;
     const uint64_t key = _fragment_key(peer_id, channel, message_id);
-    const uint64_t now_msec = Time::get_singleton()->get_ticks_msec();
+    const uint64_t now_msec = static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());
 
     HashMap<uint64_t, FragmentedPacket>::Iterator found = incoming_fragments.find(key);
     if (found != incoming_fragments.end() && (found->value.count != count || found->value.reliable != reliable)) {
