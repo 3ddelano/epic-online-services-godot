@@ -47,6 +47,11 @@ public static partial class RtcData
         public string RoomName => GetString("room_name");
         public string ParticipantId => GetString("participant_id");
         public RtcData.RtcDataStatus DataStatus => GetEnum<RtcData.RtcDataStatus>("data_status");
+        protected override string? FieldText(string key) => key switch
+        {
+            "data_status" => DataStatus.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>

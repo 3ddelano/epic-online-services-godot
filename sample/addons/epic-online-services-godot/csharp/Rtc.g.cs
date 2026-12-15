@@ -53,6 +53,11 @@ public static partial class Rtc
         public Rtc.RtcParticipantStatus ParticipantStatus => GetEnum<Rtc.RtcParticipantStatus>("participant_status");
         public bool ParticipantInBlocklist => GetBool("participant_in_blocklist");
         public GDictionary[] ParticipantMetadata => GetDictionaries("participant_metadata");
+        protected override string? FieldText(string key) => key switch
+        {
+            "participant_status" => ParticipantStatus.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>

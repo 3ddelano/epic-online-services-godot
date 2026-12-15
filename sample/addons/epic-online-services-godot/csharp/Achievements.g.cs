@@ -76,6 +76,11 @@ public static partial class Achievements
     {
         public CopyAchievementDefinitionV2ByAchievementIdResult(GDictionary raw) : base(raw) { }
         public DefinitionV2? Definition => GetStruct("definition", d => new DefinitionV2(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "definition" => Definition?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -92,6 +97,11 @@ public static partial class Achievements
     {
         public CopyAchievementDefinitionV2ByIndexResult(GDictionary raw) : base(raw) { }
         public DefinitionV2? Definition => GetStruct("definition", d => new DefinitionV2(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "definition" => Definition?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -142,6 +152,11 @@ public static partial class Achievements
     {
         public CopyPlayerAchievementByAchievementIdResult(GDictionary raw) : base(raw) { }
         public PlayerAchievement? Achievement => GetStruct("achievement", d => new PlayerAchievement(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "achievement" => Achievement?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -166,6 +181,11 @@ public static partial class Achievements
     {
         public CopyPlayerAchievementByIndexResult(GDictionary raw) : base(raw) { }
         public PlayerAchievement? Achievement => GetStruct("achievement", d => new PlayerAchievement(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "achievement" => Achievement?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>

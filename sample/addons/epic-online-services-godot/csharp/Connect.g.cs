@@ -22,6 +22,11 @@ public static partial class Connect
         public string AccountId => GetString("account_id");
         public ExternalAccountType AccountIdType => GetEnum<ExternalAccountType>("account_id_type");
         public long LastLoginTime => GetLong("last_login_time");
+        protected override string? FieldText(string key) => key switch
+        {
+            "account_id_type" => AccountIdType.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -79,6 +84,12 @@ public static partial class Connect
         public string LocalUserId => GetString("local_user_id");
         public LoginStatus PreviousStatus => GetEnum<LoginStatus>("previous_status");
         public LoginStatus CurrentStatus => GetEnum<LoginStatus>("current_status");
+        protected override string? FieldText(string key) => key switch
+        {
+            "previous_status" => PreviousStatus.ToString(),
+            "current_status" => CurrentStatus.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -120,6 +131,11 @@ public static partial class Connect
     {
         public CopyIdTokenResult(GDictionary raw) : base(raw) { }
         public IdTokenData? IdToken => GetStruct("id_token", d => new IdTokenData(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "id_token" => IdToken?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -140,6 +156,11 @@ public static partial class Connect
     {
         public CopyProductUserExternalAccountByAccountIdResult(GDictionary raw) : base(raw) { }
         public ExternalAccountInfo? ExternalAccountInfo => GetStruct("external_account_info", d => new ExternalAccountInfo(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "external_account_info" => ExternalAccountInfo?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -160,6 +181,11 @@ public static partial class Connect
     {
         public CopyProductUserExternalAccountByAccountTypeResult(GDictionary raw) : base(raw) { }
         public ExternalAccountInfo? ExternalAccountInfo => GetStruct("external_account_info", d => new ExternalAccountInfo(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "external_account_info" => ExternalAccountInfo?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -180,6 +206,11 @@ public static partial class Connect
     {
         public CopyProductUserExternalAccountByIndexResult(GDictionary raw) : base(raw) { }
         public ExternalAccountInfo? ExternalAccountInfo => GetStruct("external_account_info", d => new ExternalAccountInfo(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "external_account_info" => ExternalAccountInfo?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -199,6 +230,11 @@ public static partial class Connect
     {
         public CopyProductUserInfoResult(GDictionary raw) : base(raw) { }
         public ExternalAccountInfo? ExternalAccountInfo => GetStruct("external_account_info", d => new ExternalAccountInfo(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "external_account_info" => ExternalAccountInfo?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -456,6 +492,11 @@ public static partial class Connect
         public string ProductId => GetString("product_id");
         public string SandboxId => GetString("sandbox_id");
         public string DeploymentId => GetString("deployment_id");
+        protected override string? FieldText(string key) => key switch
+        {
+            "account_id_type" => AccountIdType.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     public static partial class ConnectInterface

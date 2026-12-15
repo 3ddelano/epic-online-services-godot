@@ -76,6 +76,11 @@ public static partial class Auth
         public string RefreshToken => GetString("refresh_token");
         public double RefreshExpiresIn => GetDouble("refresh_expires_in");
         public string RefreshExpiresAt => GetString("refresh_expires_at");
+        protected override string? FieldText(string key) => key switch
+        {
+            "auth_type" => AuthType.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     public sealed class Credentials : Options
@@ -118,6 +123,12 @@ public static partial class Auth
         public string LocalUserId => GetString("local_user_id");
         public LoginStatus PrevStatus => GetEnum<LoginStatus>("prev_status");
         public LoginStatus CurrentStatus => GetEnum<LoginStatus>("current_status");
+        protected override string? FieldText(string key) => key switch
+        {
+            "prev_status" => PrevStatus.ToString(),
+            "current_status" => CurrentStatus.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -160,6 +171,11 @@ public static partial class Auth
     {
         public CopyIdTokenResult(GDictionary raw) : base(raw) { }
         public IdTokenData? IdToken => GetStruct("id_token", d => new IdTokenData(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "id_token" => IdToken?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -175,6 +191,11 @@ public static partial class Auth
     {
         public CopyUserAuthTokenResult(GDictionary raw) : base(raw) { }
         public TokenData? UserAuthToken => GetStruct("user_auth_token", d => new TokenData(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "user_auth_token" => UserAuthToken?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -307,6 +328,11 @@ public static partial class Auth
         public string ExternalAccountId => GetString("external_account_id");
         public string ExternalAccountDisplayName => GetString("external_account_display_name");
         public string Platform => GetString("platform");
+        protected override string? FieldText(string key) => key switch
+        {
+            "external_account_id_type" => ExternalAccountIdType.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>

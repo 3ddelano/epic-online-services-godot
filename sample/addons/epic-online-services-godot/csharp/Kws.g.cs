@@ -24,6 +24,11 @@ public static partial class Kws
         public PermissionStatus(GDictionary raw) : base(raw) { }
         public string Name => GetString("name");
         public Kws.KwsPermissionStatus Status => GetEnum<Kws.KwsPermissionStatus>("status");
+        protected override string? FieldText(string key) => key switch
+        {
+            "status" => Status.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     public sealed class PermissionsUpdateReceivedInfo : Data
@@ -76,6 +81,11 @@ public static partial class Kws
     {
         public CopyPermissionByIndexResult(GDictionary raw) : base(raw) { }
         public PermissionStatus? Permission => GetStruct("permission", d => new PermissionStatus(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "permission" => Permission?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -122,6 +132,11 @@ public static partial class Kws
     {
         public GetPermissionByKeyResult(GDictionary raw) : base(raw) { }
         public Kws.KwsPermissionStatus Permission => GetEnum<Kws.KwsPermissionStatus>("permission");
+        protected override string? FieldText(string key) => key switch
+        {
+            "permission" => Permission.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>

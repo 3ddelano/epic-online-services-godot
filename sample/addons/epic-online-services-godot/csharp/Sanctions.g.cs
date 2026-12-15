@@ -61,6 +61,11 @@ public static partial class Sanctions
     {
         public CopyPlayerSanctionByIndexResult(GDictionary raw) : base(raw) { }
         public PlayerSanction? Sanction => GetStruct("sanction", d => new PlayerSanction(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "sanction" => Sanction?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>

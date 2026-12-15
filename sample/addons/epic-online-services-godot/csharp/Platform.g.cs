@@ -64,6 +64,11 @@ public static partial class Platform
         public DesktopCrossplayStatusInfo(GDictionary raw) : base(raw) { }
         public Platform.DesktopCrossplayStatus Status => GetEnum<Platform.DesktopCrossplayStatus>("status");
         public int ServiceInitResult => GetInt("service_init_result");
+        protected override string? FieldText(string key) => key switch
+        {
+            "status" => Status.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     public sealed class GetActiveCountryCodeResult : CallResult
@@ -91,6 +96,11 @@ public static partial class Platform
     {
         public GetDesktopCrossplayStatusResult(GDictionary raw) : base(raw) { }
         public DesktopCrossplayStatusInfo? DesktopCrossplayStatusInfo => GetStruct("desktop_crossplay_status_info", d => new DesktopCrossplayStatusInfo(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "desktop_crossplay_status_info" => DesktopCrossplayStatusInfo?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     public sealed class GetOverrideCountryCodeResult : CallResult

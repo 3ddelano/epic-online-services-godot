@@ -50,6 +50,12 @@ public static partial class Lobby
         public Attribute(GDictionary raw) : base(raw) { }
         public AttributeData? Data => GetStruct("data", d => new AttributeData(d));
         public Lobby.LobbyAttributeVisibility Visibility => GetEnum<Lobby.LobbyAttributeVisibility>("visibility");
+        protected override string? FieldText(string key) => key switch
+        {
+            "data" => Data?.ToString(),
+            "visibility" => Visibility.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -81,6 +87,11 @@ public static partial class Lobby
         public bool RejoinAfterKickRequiresInvite => GetBool("rejoin_after_kick_requires_invite");
         public bool PresenceEnabled => GetBool("presence_enabled");
         public long[] AllowedPlatformIds => GetLongs("allowed_platform_ids");
+        protected override string? FieldText(string key) => key switch
+        {
+            "permission_level" => PermissionLevel.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -92,6 +103,11 @@ public static partial class Lobby
         public string UserId => GetString("user_id");
         public OnlinePlatformType Platform => GetEnum<OnlinePlatformType>("platform");
         public bool AllowsCrossplay => GetBool("allows_crossplay");
+        protected override string? FieldText(string key) => key switch
+        {
+            "platform" => Platform.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     public sealed class JoinLobbyAcceptedInfo : Data
@@ -185,6 +201,11 @@ public static partial class Lobby
         public string LobbyId => GetString("lobby_id");
         public string TargetUserId => GetString("target_user_id");
         public Lobby.LobbyMemberStatus CurrentStatus => GetEnum<Lobby.LobbyMemberStatus>("current_status");
+        protected override string? FieldText(string key) => key switch
+        {
+            "current_status" => CurrentStatus.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -234,6 +255,11 @@ public static partial class Lobby
         public string LobbyId => GetString("lobby_id");
         public bool IsConnected => GetBool("is_connected");
         public Result DisconnectReason => GetEnum<Result>("disconnect_reason");
+        protected override string? FieldText(string key) => key switch
+        {
+            "disconnect_reason" => DisconnectReason.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -1070,6 +1096,11 @@ public static partial class Lobby
     {
         public LobbyDetailsCopyAttributeByIndexResult(GDictionary raw) : base(raw) { }
         public Attribute? Attribute => GetStruct("attribute", d => new Attribute(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "attribute" => Attribute?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -1086,6 +1117,11 @@ public static partial class Lobby
     {
         public LobbyDetailsCopyAttributeByKeyResult(GDictionary raw) : base(raw) { }
         public Attribute? Attribute => GetStruct("attribute", d => new Attribute(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "attribute" => Attribute?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -1101,6 +1137,11 @@ public static partial class Lobby
     {
         public LobbyDetailsCopyInfoResult(GDictionary raw) : base(raw) { }
         public LobbyDetailsInfo? LobbyDetailsInfo => GetStruct("lobby_details_info", d => new LobbyDetailsInfo(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "lobby_details_info" => LobbyDetailsInfo?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -1118,6 +1159,11 @@ public static partial class Lobby
     {
         public LobbyDetailsCopyMemberAttributeByIndexResult(GDictionary raw) : base(raw) { }
         public Attribute? Attribute => GetStruct("attribute", d => new Attribute(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "attribute" => Attribute?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -1135,6 +1181,11 @@ public static partial class Lobby
     {
         public LobbyDetailsCopyMemberAttributeByKeyResult(GDictionary raw) : base(raw) { }
         public Attribute? Attribute => GetStruct("attribute", d => new Attribute(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "attribute" => Attribute?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -1151,6 +1202,11 @@ public static partial class Lobby
     {
         public LobbyDetailsCopyMemberInfoResult(GDictionary raw) : base(raw) { }
         public LobbyDetailsMemberInfo? LobbyDetailsMemberInfo => GetStruct("lobby_details_member_info", d => new LobbyDetailsMemberInfo(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "lobby_details_member_info" => LobbyDetailsMemberInfo?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>

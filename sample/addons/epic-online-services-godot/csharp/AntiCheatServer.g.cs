@@ -15,6 +15,12 @@ public static partial class AntiCheatServer
         public AntiCheatCommonClientAction ClientAction => GetEnum<AntiCheatCommonClientAction>("client_action");
         public AntiCheatCommonClientActionReason ActionReasonCode => GetEnum<AntiCheatCommonClientActionReason>("action_reason_code");
         public string ActionReasonDetailsString => GetString("action_reason_details_string");
+        protected override string? FieldText(string key) => key switch
+        {
+            "client_action" => ClientAction.ToString(),
+            "action_reason_code" => ActionReasonCode.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -31,6 +37,11 @@ public static partial class AntiCheatServer
         public ClientAuthStatusChangedInfo(GDictionary raw) : base(raw) { }
         public string ClientHandle => GetString("client_handle");
         public AntiCheatCommonClientAuthStatus ClientAuthStatus => GetEnum<AntiCheatCommonClientAuthStatus>("client_auth_status");
+        protected override string? FieldText(string key) => key switch
+        {
+            "client_auth_status" => ClientAuthStatus.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>

@@ -52,6 +52,11 @@ public static partial class Ecom
         public string DeveloperText => GetString("developer_text");
         public Ecom.EcomItemType ItemType => GetEnum<Ecom.EcomItemType>("item_type");
         public long EntitlementEndTimestamp => GetLong("entitlement_end_timestamp");
+        protected override string? FieldText(string key) => key switch
+        {
+            "item_type" => ItemType.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -77,6 +82,11 @@ public static partial class Ecom
         public long DecimalPoint => GetLong("decimal_point");
         public long ReleaseDateTimestamp => GetLong("release_date_timestamp");
         public long EffectiveDateTimestamp => GetLong("effective_date_timestamp");
+        protected override string? FieldText(string key) => key switch
+        {
+            "price_result" => PriceResult.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -282,6 +292,11 @@ public static partial class Ecom
     {
         public CopyEntitlementByIdResult(GDictionary raw) : base(raw) { }
         public Entitlement? Entitlement => GetStruct("entitlement", d => new Entitlement(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "entitlement" => Entitlement?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -302,6 +317,11 @@ public static partial class Ecom
     {
         public CopyEntitlementByIndexResult(GDictionary raw) : base(raw) { }
         public Entitlement? Entitlement => GetStruct("entitlement", d => new Entitlement(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "entitlement" => Entitlement?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -323,6 +343,11 @@ public static partial class Ecom
     {
         public CopyEntitlementByNameAndIndexResult(GDictionary raw) : base(raw) { }
         public Entitlement? Entitlement => GetStruct("entitlement", d => new Entitlement(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "entitlement" => Entitlement?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -343,6 +368,11 @@ public static partial class Ecom
     {
         public CopyItemByIdResult(GDictionary raw) : base(raw) { }
         public CatalogItem? Item => GetStruct("item", d => new CatalogItem(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "item" => Item?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -364,6 +394,11 @@ public static partial class Ecom
     {
         public CopyItemImageInfoByIndexResult(GDictionary raw) : base(raw) { }
         public KeyImageInfo? ImageInfo => GetStruct("image_info", d => new KeyImageInfo(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "image_info" => ImageInfo?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -385,6 +420,11 @@ public static partial class Ecom
     {
         public CopyItemReleaseByIndexResult(GDictionary raw) : base(raw) { }
         public CatalogRelease? Release => GetStruct("release", d => new CatalogRelease(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "release" => Release?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -446,6 +486,11 @@ public static partial class Ecom
     {
         public CopyOfferByIdResult(GDictionary raw) : base(raw) { }
         public CatalogOffer? Offer => GetStruct("offer", d => new CatalogOffer(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "offer" => Offer?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -466,6 +511,11 @@ public static partial class Ecom
     {
         public CopyOfferByIndexResult(GDictionary raw) : base(raw) { }
         public CatalogOffer? Offer => GetStruct("offer", d => new CatalogOffer(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "offer" => Offer?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -487,6 +537,11 @@ public static partial class Ecom
     {
         public CopyOfferImageInfoByIndexResult(GDictionary raw) : base(raw) { }
         public KeyImageInfo? ImageInfo => GetStruct("image_info", d => new KeyImageInfo(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "image_info" => ImageInfo?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -508,6 +563,11 @@ public static partial class Ecom
     {
         public CopyOfferItemByIndexResult(GDictionary raw) : base(raw) { }
         public CatalogItem? Item => GetStruct("item", d => new CatalogItem(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "item" => Item?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -1028,6 +1088,11 @@ public static partial class Ecom
     {
         public TransactionCopyEntitlementByIndexResult(GDictionary raw) : base(raw) { }
         public Entitlement? Entitlement => GetStruct("entitlement", d => new Entitlement(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "entitlement" => Entitlement?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>

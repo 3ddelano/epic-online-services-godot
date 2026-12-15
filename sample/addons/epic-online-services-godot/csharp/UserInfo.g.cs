@@ -20,6 +20,11 @@ public static partial class UserInfo
         public string DisplayNameSanitized => GetString("display_name_sanitized");
         public string Nickname => GetString("nickname");
         public OnlinePlatformType PlatformType => GetEnum<OnlinePlatformType>("platform_type");
+        protected override string? FieldText(string key) => key switch
+        {
+            "platform_type" => PlatformType.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -32,6 +37,11 @@ public static partial class UserInfo
         public string AccountId => GetString("account_id");
         public string DisplayName => GetString("display_name");
         public string DisplayNameSanitized => GetString("display_name_sanitized");
+        protected override string? FieldText(string key) => key switch
+        {
+            "account_type" => AccountType.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -86,6 +96,11 @@ public static partial class UserInfo
     {
         public CopyBestDisplayNameResult(GDictionary raw) : base(raw) { }
         public BestDisplayName? BestDisplayName => GetStruct("best_display_name", d => new BestDisplayName(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "best_display_name" => BestDisplayName?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -110,6 +125,11 @@ public static partial class UserInfo
     {
         public CopyBestDisplayNameWithPlatformResult(GDictionary raw) : base(raw) { }
         public BestDisplayName? BestDisplayName => GetStruct("best_display_name", d => new BestDisplayName(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "best_display_name" => BestDisplayName?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -134,6 +154,11 @@ public static partial class UserInfo
     {
         public CopyExternalUserInfoByAccountIdResult(GDictionary raw) : base(raw) { }
         public ExternalUserInfo? ExternalUserInfo => GetStruct("external_user_info", d => new ExternalUserInfo(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "external_user_info" => ExternalUserInfo?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -158,6 +183,11 @@ public static partial class UserInfo
     {
         public CopyExternalUserInfoByAccountTypeResult(GDictionary raw) : base(raw) { }
         public ExternalUserInfo? ExternalUserInfo => GetStruct("external_user_info", d => new ExternalUserInfo(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "external_user_info" => ExternalUserInfo?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -182,6 +212,11 @@ public static partial class UserInfo
     {
         public CopyExternalUserInfoByIndexResult(GDictionary raw) : base(raw) { }
         public ExternalUserInfo? ExternalUserInfo => GetStruct("external_user_info", d => new ExternalUserInfo(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "external_user_info" => ExternalUserInfo?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -205,6 +240,11 @@ public static partial class UserInfo
     {
         public CopyUserInfoResult(GDictionary raw) : base(raw) { }
         public UserInfoData? UserInfo => GetStruct("user_info", d => new UserInfoData(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "user_info" => UserInfo?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -301,6 +341,11 @@ public static partial class UserInfo
         public string ExternalAccountId => GetString("external_account_id");
         public ExternalAccountType AccountType => GetEnum<ExternalAccountType>("account_type");
         public string TargetUserId => GetString("target_user_id");
+        protected override string? FieldText(string key) => key switch
+        {
+            "account_type" => AccountType.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     public static partial class UserInfoInterface

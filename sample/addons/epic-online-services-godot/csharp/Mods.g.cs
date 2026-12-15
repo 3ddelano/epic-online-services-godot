@@ -22,6 +22,11 @@ public static partial class Mods
         public ModInfo(GDictionary raw) : base(raw) { }
         public Mods.ModEnumerationType Type => GetEnum<Mods.ModEnumerationType>("type");
         public GDictionary[] Mods => GetDictionaries("mods");
+        protected override string? FieldText(string key) => key switch
+        {
+            "type" => Type.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -42,6 +47,11 @@ public static partial class Mods
     {
         public CopyModInfoResult(GDictionary raw) : base(raw) { }
         public ModInfo? EnumeratedMods => GetStruct("enumerated_mods", d => new ModInfo(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "enumerated_mods" => EnumeratedMods?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -63,6 +73,11 @@ public static partial class Mods
         public EnumerateModsResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
         public Mods.ModEnumerationType Type => GetEnum<Mods.ModEnumerationType>("type");
+        protected override string? FieldText(string key) => key switch
+        {
+            "type" => Type.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>

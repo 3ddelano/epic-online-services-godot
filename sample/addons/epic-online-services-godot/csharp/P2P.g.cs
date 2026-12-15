@@ -105,6 +105,11 @@ public static partial class P2P
     {
         public GetNatTypeResult(GDictionary raw) : base(raw) { }
         public P2P.NatType NatType => GetEnum<P2P.NatType>("nat_type");
+        protected override string? FieldText(string key) => key switch
+        {
+            "nat_type" => NatType.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -120,6 +125,11 @@ public static partial class P2P
     {
         public GetPacketQueueInfoResult(GDictionary raw) : base(raw) { }
         public PacketQueueInfo? PacketQueueInfo => GetStruct("packet_queue_info", d => new PacketQueueInfo(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "packet_queue_info" => PacketQueueInfo?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -151,6 +161,11 @@ public static partial class P2P
     {
         public GetRelayControlResult(GDictionary raw) : base(raw) { }
         public P2P.RelayControl RelayControl => GetEnum<P2P.RelayControl>("relay_control");
+        protected override string? FieldText(string key) => key switch
+        {
+            "relay_control" => RelayControl.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -166,6 +181,11 @@ public static partial class P2P
     {
         public QueryNatTypeResult(GDictionary raw) : base(raw) { }
         public P2P.NatType NatType => GetEnum<P2P.NatType>("nat_type");
+        protected override string? FieldText(string key) => key switch
+        {
+            "nat_type" => NatType.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>

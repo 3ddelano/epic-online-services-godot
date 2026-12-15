@@ -228,6 +228,11 @@ public static partial class UI
     {
         public OnScreenKeyboardRequestedInfo(GDictionary raw) : base(raw) { }
         public UI.OnScreenKeyboardType Type => GetEnum<UI.OnScreenKeyboardType>("type");
+        protected override string? FieldText(string key) => key switch
+        {
+            "type" => Type.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
