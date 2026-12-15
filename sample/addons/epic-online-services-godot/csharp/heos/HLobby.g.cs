@@ -30,6 +30,11 @@ public sealed partial class HLobby : HObject
     }
 
     /// <summary>
+    /// The most bytes <see cref="RtcSendData"/> and <see cref="RtcSendDataRaw"/> send in one message. The SDK takes up to <c>EOS.RTCData.MAX_PACKET_SIZE_BYTES</c> (1170) bytes and reports success, but a message of more than 1160 bytes never reaches the other members.
+    /// </summary>
+    public const long RtcDataMaxSizeBytes = 1160;
+
+    /// <summary>
     /// Emitted when anything about the lobby changes, except when the local user stops being in it: see <see cref="Left"/> for that.
     /// </summary>
     public event Action LobbyUpdated { add => Signals.Connect(Native, "lobby_updated", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Native, "lobby_updated", value); }
@@ -250,12 +255,12 @@ public sealed partial class HLobby : HObject
     public async Task<bool> InviteAsync(string productUserId) => (await Heos.Await(Native, Native.Call("invite_async", productUserId))).AsBool();
 
     /// <summary>
-    /// Send data as a Variant to all users in the lobby's RTC data channel. Note: max packet size is <c>EOS.RTCData.MAX_PACKET_SIZE_BYTES</c> bytes This does not encode objects by default. Use rtc_send_data_raw to encode arbitary data.
+    /// Send data as a Variant to all users in the lobby's RTC data channel. The value is encoded with <c>@GlobalScope.var_to_bytes()</c>, which adds a few bytes and does not encode objects, and the encoded message can have at most <see cref="RtcDataMaxSizeBytes"/> bytes: a larger one fails with <see cref="EOSG.Result.InvalidParameters"/> and is not sent. Use <see cref="RtcSendDataRaw"/> to encode the data yourself.
     /// </summary>
     public bool RtcSendData(Variant data) => Native.Call("rtc_send_data", data).AsBool();
 
     /// <summary>
-    /// Send raw bytes as PackedByteArray to all users in the lobby's RTC data channel Note: max packet size is <c>EOS.RTCData.MAX_PACKET_SIZE_BYTES</c> bytes
+    /// Send raw bytes as PackedByteArray to all users in the lobby's RTC data channel. <paramref name="data"/> can have at most <see cref="RtcDataMaxSizeBytes"/> bytes: a larger message fails with <see cref="EOSG.Result.InvalidParameters"/> and is not sent.
     /// </summary>
     public bool RtcSendDataRaw(byte[] data) => Native.Call("rtc_send_data_raw", data).AsBool();
 }

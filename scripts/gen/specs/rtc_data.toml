@@ -8,6 +8,6 @@ AddNotifyDataReceived = {}
 AddNotifyParticipantUpdated = {}
 RemoveNotifyDataReceived = {}
 RemoveNotifyParticipantUpdated = {}
-SendData = {}
+SendData = { note = "A message of more than 1160 bytes returns [code]Success[/code] but never reaches the other participants, although [code]MAX_PACKET_SIZE_BYTES[/code] is 1170. [code]HLobby.rtc_send_data_raw()[/code] rejects such a message." }
 UpdateReceiving = {}
 UpdateSending = {}

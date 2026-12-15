@@ -139,6 +139,18 @@ Why the local user stopped being in the lobby. See [`left`](#left).
 - `DESTROYED` = `2`: The lobby was destroyed, by the local user with [`destroy_async()`](#destroy_async) or by logging out of a lobby they own, or by its owner.
 - `DISCONNECTED` = `3`: The local user lost its connection to the lobby, or the SDK logged them out, for example when a login refresh failed.
 
+## Constants
+
+### RTC_DATA_MAX_SIZE_BYTES {#RTC_DATA_MAX_SIZE_BYTES}
+
+```gdscript
+const RTC_DATA_MAX_SIZE_BYTES: int = 1160
+```
+
+C#: `HLobby.RtcDataMaxSizeBytes`
+
+The most bytes [`rtc_send_data()`](#rtc_send_data) and [`rtc_send_data_raw()`](#rtc_send_data_raw) send in one message. The SDK takes up to [`EOS.RTCData.MAX_PACKET_SIZE_BYTES`](../api/rtcdata.md#constants) (1170) bytes and reports success, but a message of more than 1160 bytes never reaches the other members.
+
 ## Property descriptions
 
 ### last_result {#last_result}
@@ -539,7 +551,7 @@ func rtc_send_data(data: Variant) -> bool
 
 C#: `HLobby.RtcSendData`
 
-Send data as a Variant to all users in the lobby's RTC data channel. Note: max packet size is [`EOS.RTCData.MAX_PACKET_SIZE_BYTES`](../api/rtcdata.md#constants) bytes This does not encode objects by default. Use rtc\_send\_data\_raw to encode arbitary data.
+Send data as a Variant to all users in the lobby's RTC data channel. The value is encoded with `@GlobalScope.var_to_bytes()`, which adds a few bytes and does not encode objects, and the encoded message can have at most [`RTC_DATA_MAX_SIZE_BYTES`](#RTC_DATA_MAX_SIZE_BYTES) bytes: a larger one fails with [`EOS.Result.InvalidParameters`](../api/enums.md#result) and is not sent. Use [`rtc_send_data_raw()`](#rtc_send_data_raw) to encode the data yourself.
 
 ### rtc_send_data_raw {#rtc_send_data_raw}
 
@@ -549,7 +561,7 @@ func rtc_send_data_raw(data: PackedByteArray) -> bool
 
 C#: `HLobby.RtcSendDataRaw`
 
-Send raw bytes as PackedByteArray to all users in the lobby's RTC data channel Note: max packet size is [`EOS.RTCData.MAX_PACKET_SIZE_BYTES`](../api/rtcdata.md#constants) bytes
+Send raw bytes as PackedByteArray to all users in the lobby's RTC data channel. `data` can have at most [`RTC_DATA_MAX_SIZE_BYTES`](#RTC_DATA_MAX_SIZE_BYTES) bytes: a larger message fails with [`EOS.Result.InvalidParameters`](../api/enums.md#result) and is not sent.
 
 ### is_valid <span className="badge badge--warning">Deprecated</span> {#is_valid}
 

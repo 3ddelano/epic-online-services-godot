@@ -98,6 +98,8 @@ C#: `RtcData.RtcDataInterface.SendData` returns `Result`.
 
 SDK: [EOS_RTCData_SendData](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-send-data)
 
+A message of more than 1160 bytes returns `Success` but never reaches the other participants, although `MAX_PACKET_SIZE_BYTES` is 1170. `HLobby.rtc_send_data_raw()` rejects such a message.
+
 Options: `SendDataOptions` ([EOS_RTCData_SendDataOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-data-send-data-options))
 
 | Field | Type | Notes |
