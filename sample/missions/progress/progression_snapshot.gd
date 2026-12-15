@@ -111,6 +111,7 @@ func _end() -> void:
 	record("end_snapshot", result)
 	if ok(result):
 		_snapshot_id = -1
+		done("begin", "Snapshot %d was opened here. It is freed now." % snapshot_id)
 		step("add").repeatable = false
 		if step("submit").state == StepRow.State.FAILED:
 			skip("submit", "Not uploaded: %s. %s" % [_submit_error, PORTAL_HINT])

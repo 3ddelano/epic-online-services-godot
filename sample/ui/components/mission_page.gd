@@ -126,7 +126,8 @@ func update_flow() -> void:
 		var next_info := MissionCatalog.mission(Playground.next_mission(info.id))
 		_complete.theme_type_variation = &"BannerSuccess" if any_done else &"BannerInfo"
 		_complete_title.text = "Mission complete" if any_done else "Nothing ran here"
-		_complete_body.text = "All %d steps done. Up next: %s." % [mission.steps.size(), next_info.title] if any_done else "Every step needs setup this machine doesn't have, so they were skipped. Up next: %s." % next_info.title
+		var up_next: String = next_info.title if next_info.title.right(1) in [".", "?", "!"] else next_info.title + "."
+		_complete_body.text = "All %d steps done. Up next: %s" % [mission.steps.size(), up_next] if any_done else "Every step needs setup this machine doesn't have, so they were skipped. Up next: %s" % up_next
 		_next_btn.text = "Next: %s" % next_info.title
 	_update_dock(can)
 	if compact:

@@ -145,6 +145,7 @@ func _list_devices() -> void:
 		failed("mic", ret)
 		return
 	var count: int = ret.input_devices.size()
+	_devices.set_empty_text("No microphones found.")
 	done("mic", "%d input device%s found." % [count, "" if count == 1 else "s"] if count > 0 else "No microphones found. Voice still works for listening.")
 
 

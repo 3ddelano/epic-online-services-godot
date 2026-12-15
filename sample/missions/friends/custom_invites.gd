@@ -1,5 +1,7 @@
 extends Mission
 
+const MAX_PAYLOAD_BYTES := 500
+
 var _payload: LineEdit
 var _request_from := ""
 var _invite := {}
@@ -87,6 +89,8 @@ func _set_payload() -> void:
 	record("set_custom_invite", result)
 	if ok(result):
 		done("payload", "Payload set: \"%s\"" % _payload.text)
+	elif result == EOS.Result.InvalidParameters and opts.payload.to_utf8_buffer().size() > MAX_PAYLOAD_BYTES:
+		failed("payload", "Failed: InvalidParameters. The payload is %d bytes and EOS takes at most %d. Shorten it and set it again." % [opts.payload.to_utf8_buffer().size(), MAX_PAYLOAD_BYTES])
 	else:
 		failed("payload", result)
 
