@@ -230,7 +230,7 @@ public sealed partial class HLobby : HObject
     public async Task<bool> UpdateAsync() => (await Heos.Await(Native, Native.Call("update_async"))).AsBool();
 
     /// <summary>
-    /// Leave the lobby Returns true if the leave was successful
+    /// Leave the lobby. Returns <c>true</c> if it worked.<br/> On a search result the local player is not a member of, or a lobby that was already left (see <see cref="IsActive"/>), it fails with <c>EOS.Result.InvalidState</c> without asking EOS, like <see cref="HSession.LeaveAsync"/>
     /// </summary>
     public async Task<bool> LeaveAsync() => (await Heos.Await(Native, Native.Call("leave_async"))).AsBool();
 
@@ -240,7 +240,7 @@ public sealed partial class HLobby : HObject
     public async Task<bool> DestroyAsync() => (await Heos.Await(Native, Native.Call("destroy_async"))).AsBool();
 
     /// <summary>
-    /// Returns true if the current user can invite another user p_product_user_id: The product user id of the user to invite
+    /// Returns <c>true</c> if the local player can invite the player <paramref name="productUserId"/> with <see cref="InviteAsync"/>: the local player is in the lobby, it allows invites and has an open slot, and <paramref name="productUserId"/> is a product user id of a player who is not in it yet
     /// </summary>
     public bool CanInvite(string productUserId) => Native.Call("can_invite", productUserId).AsBool();
 

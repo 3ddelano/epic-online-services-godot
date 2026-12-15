@@ -182,7 +182,7 @@ func list_title_files_async(tags: PackedStringArray) -> Array[HStorageFile]
 
 C#: `HStorage.ListTitleFilesAsync`
 
-Returns the Title Storage files that have any of `tags`. Title Storage files are uploaded in the Developer Portal and every player can read them. The array is empty on failure; [`last_result`](#last_result) tells a failure from no files. A file whose details can't be read is skipped and logged
+Returns the Title Storage files that have any of `tags`. Title Storage files are uploaded in the Developer Portal and every player can read them. The array is empty on failure; [`last_result`](#last_result) tells a failure from no files. A file whose details can't be read is skipped and logged.<br /> EOS lists Title Storage files by tag only, so an empty `tags` fails with `EOS.Result.InvalidParameters`
 
 ### load_title_file_async {#load_title_file_async}
 

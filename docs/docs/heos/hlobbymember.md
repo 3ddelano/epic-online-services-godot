@@ -154,7 +154,7 @@ func is_muted() -> bool
 
 C#: `HLobbyMember.IsMuted`
 
-Returns true if this member is muted
+Returns `true` if this member is muted: for the local member, whether it sends no audio, which is so from the start when it joined with `local_audio_device_input_starts_muted` in [`HLobbies.local_rtc_options`](./hlobbies.md#local_rtc_options); for another member, whether the local player muted them with [`set_muted_async()`](#set_muted_async)
 
 ### is_hard_muted {#is_hard_muted}
 

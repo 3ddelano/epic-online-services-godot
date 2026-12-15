@@ -29,11 +29,11 @@ These are additions. Nothing here breaks 3.0.0 code, but some of it changed duri
 - New autoloads: `HPresence` (presence and join info), `HStorage` (cloud saves), `HMultiplayer` (one API to host or join a game over ENet or EOS), `HEcom` (ownership, entitlements, offers and checkout) and `HUI` (social overlay). See the [high-level API reference](/docs/heos-reference).
 - Every `H*` autoload, `HLobby`, `HLobbyMember` and `HSession` has `last_result`, and `HPlatform.operation_failed(operation, result_code)` reports every failed call. See [Error handling](/docs/topics/error-handling).
 - Typed result classes: `HStat`, `HLeaderboard`, `HLeaderboardRecord`, `HLeaderboardUserScore`, `HUserInfo`, `HExternalAccount`, `HPresenceInfo`, `HStorageFile`, `HOffer`, `HEntitlement`, `HP2PPortRange`, `HP2PPacketQueueInfo` and `HLogMessage`.
-- `HAuth.is_logged_in()`, `has_epic_account()`, `login_auto_async()`, `cancel_login_async()` (ends a waiting Account Portal login) and the `login_refreshed` signal. `HPlatform.is_ready()`, `is_interface_available()`, `set_network_status()`, and `setup_eos_async()` without arguments reads the credentials from Project Settings.
+- `HAuth.is_logged_in()` and `has_epic_account()` (both `false` again after the platform is released), `login_auto_async()`, `cancel_login_async()` (ends a waiting Account Portal login) and the `login_refreshed` signal. `HPlatform.is_ready()`, `is_interface_available()`, `set_network_status()`, and `setup_eos_async()` without arguments reads the credentials from Project Settings.
 - `HLobbies.create_lobby_async()` also takes a settings Dictionary (`max_players`, `bucket_id`, `attributes`, ...; `max_members` is accepted as an old name for `max_players`). A bad attribute in it (an empty key, or a value that isn't a `bool`, `int`, `float` or `String`) fails with `InvalidParameters` before the lobby is created. Lobby invites (`query_invites_async()`, `join_by_invite_async()`, `reject_invite_async()`, `lobby_invite_received`, `join_requested`), `get_joined_lobbies()`, `HLobby.left(reason)`, `set_attribute()`, `remove_attribute()` and `invite_async()`.
-- `HSessions` works with `HSession` objects, see [Sessions](#sessions). `search_by_session_id_async()` returns an empty array with `Success` when no session matches, and `HSession.invite_async()`, `register_players_async()` and `unregister_players_async()` fail with `InvalidParameters` for an id that isn't a product user id.
+- `HSessions` works with `HSession` objects, see [Sessions](#sessions). `search_by_session_id_async()` returns an empty array with `Success` when no session matches, and `HSession.invite_async()`, `register_players_async()` and `unregister_players_async()` fail with `InvalidParameters` for an id that isn't a product user id. Registering players who are already registered, or unregistering players who aren't, returns `true`. On a search result, `HSession.set_attribute()`, `remove_attribute()`, `update_async()`, `leave_async()` and `destroy_async()` fail with `InvalidState`. `search_by_product_user_id_async()` needs a logged in player, so it fails on a dedicated server.
 - `HMultiplayer.host_async()` and `quick_join_async()` take a settings Dictionary with `bucket_id` (`bucket` is accepted as an old name). On ENet, a `port` outside 1 to 65535, or a `join_async()` address that isn't a host name or IP address with an optional port, fails with `InvalidParameters` before connecting, and a host name that doesn't resolve fails with `NoConnection`. On EOS, `HAuth.logout_async()` ends the game first: `HMultiplayer` emits `peer_left` and `ended` (`LEFT`, or `DISCONNECTED` when the SDK logged the player out) and can host or join again after the next login.
-- `HPresence` keeps the join info in `HPresenceInfo.join_info`, not in `HPresenceInfo.data`. `set_join_info_async("")` removes it, and `set_data_async({})` and `remove_data_async([])` change nothing and return `true`.
+- `HPresence` keeps the join info in `HPresenceInfo.join_info`, not in `HPresenceInfo.data`. `set_join_info_async("")` removes it, and `set_data_async({})` and `remove_data_async([])` change nothing and return `true`. `presence_changed` is emitted only while an Epic account is logged in.
 - `HStats.get_stat_async()`, `ingest_async()` for several stats, and `get_stats_async(product_user_id, stat_names)` for another player. `HLeaderboards.get_user_rank_async()` and `get_user_scores_async()`. These, like the other calls that take a product user id, fail with `InvalidParameters` for an id that isn't one.
 - Lookups that find nothing follow one rule, see [Results that aren't failures](/docs/topics/error-handling#results-that-arent-failures): `HSessions.get_session()` for a session the player isn't in and `HStorage.load_title_file_async()` for a missing file return `null` or empty bytes with `NotFound`, without an error line or `operation_failed`. `HMultiplayer.leave_async()` during `host_async()`, `join_async()` or `quick_join_async()` logs the cancel at the info level without `operation_failed`, and returns at once while the call searches for a lobby. `HStats.get_stats_async()` with a name that isn't a stat names only the missing stats in its error.
 - `HAchievements.unlocked(achievement_id, unlock_time)`, `HFriends.friends` (an `Array[HUserInfo]`), `friends_updated` and friend requests.
@@ -130,6 +130,12 @@ options.local_user_id = "..."
 
 ### Setup and platform
 
+#### `set_eos_log_level()` checks its arguments
+
+| Before | After |
+| --- | --- |
+| `HPlatform.set_eos_log_level(9999, level)`, or a level that isn't an `EOS.Logging.LogLevel`, succeeded and changed nothing | Fails with `InvalidParameters`, and the log names the argument |
+
 #### Calls after the platform is released fail with `NotConfigured`
 
 After `EOS.Platform.PlatformInterface.release()` or `shutdown()`, `HPlatform.is_ready()` returns `false`, so the `H*` calls fail before they reach the SDK.
@@ -192,6 +198,14 @@ if not await HPlatform.initialize_async(init_opts):
 
 ### Login and accounts
 
+#### Deleting a device id or a stored login that isn't there succeeds
+
+Deleting something that isn't there now returns `true`, like `HStorage.delete_async()` for a missing file. See [Results that aren't failures](/docs/topics/error-handling#results-that-arent-failures).
+
+| Before | After |
+| --- | --- |
+| `HAuth.delete_device_id_async()` on a device without a device id, and `delete_persistent_auth_async()` without a stored Epic login, failed with `NotFound` | Return `true` with `Success` in `last_result`, without an error line |
+
 #### A login while logged in fails with `InvalidState`
 
 The `HAuth` login calls no longer log in a second time while a user is logged in. Log out with `HAuth.logout_async()` first to switch users.
@@ -250,6 +264,17 @@ Calls that take a product user id fail when it isn't one. A product user id has 
 ### Lobbies
 
 See also [Logging out leaves lobbies](#logging-out-leaves-lobbies) and the `CreateLobbyOptions` defaults in [Options no longer default to the local user as a target or turn on lobby features](#options-no-longer-default-to-the-local-user-as-a-target-or-turn-on-lobby-features).
+
+#### Lobby calls check the lobby and their arguments before they reach EOS
+
+| Before | After |
+| --- | --- |
+| `HLobby.leave_async()` on a search result asked EOS to leave: it failed with `NotFound`, or left the lobby when the player was in it through another `HLobby` | Fails with `InvalidState` without asking EOS, like `HSession.leave_async()`. Leave with the `HLobby` that `create_lobby_async()` or a join call returned |
+| `HLobby.can_invite(id)` returned `true` for an id that isn't a product user id | Returns `false`, as `invite_async()` fails for it |
+| `HLobbies.search_by_bucket_id_async("")` returned an empty array with `Success` | Fails with `InvalidParameters`, like an empty attribute search. So does `HSessions.search_by_bucket_id_async("")` |
+| `kick_async()`, `promote_async()` and `set_hard_muted_async()` on a member of a lobby the player left or destroyed failed with `InvalidParameters` from the SDK (and the deprecated `kick_member_async()`, `promote_member_async()` and `toggle_hard_mute_member_async()` with them) | Fail with `InvalidState`, and the log says the lobby was left or destroyed. `set_muted_async()` does the same, where it failed with `NotFound` |
+| `create_lobby_async()` with `max_players` outside 1 to 64 or an empty `bucket_id` failed with `InvalidParameters` and no reason | Still `InvalidParameters`, without a request to EOS, and the log names the setting. The same goes for `HSessions.create_session_async()` (`max_players` 1 to 1000) |
+| After joining with `local_audio_device_input_starts_muted = true` in `HLobbies.local_rtc_options`, the local member's `is_muted()` was `false` | `true`, until `set_muted_async(false)` |
 
 #### Kicking yourself fails without leaving the lobby
 

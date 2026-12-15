@@ -125,8 +125,8 @@ C#: `HLobbies.CreateLobbyAsync`
 
 Create a new lobby and join it. Returns [`HLobby`](./hlobby.md) or `null`.<br /> `settings` is a `Dictionary` with any of these keys, or an `EOS.Lobby.CreateLobbyOptions` passed to the SDK as is:
 
-- `max_players`: `int`, the most members the lobby allows (default `4`). `max_members` is a deprecated name for it
-- `bucket_id`: `String`, used to find the lobby with [`search_by_bucket_id_async()`](#search_by_bucket_id_async) (default `"default"`)
+- `max_players`: `int`, the most members the lobby allows, 1 to 64 (default `4`). `max_members` is a deprecated name for it
+- `bucket_id`: `String`, used to find the lobby with [`search_by_bucket_id_async()`](#search_by_bucket_id_async), not empty (default `"default"`)
 - `permission_level`: [`EOS.Lobby.LobbyPermissionLevel`](../api/lobby.md#lobbypermissionlevel) (default `PublicAdvertised`)
 - `allow_invites`: `bool` (default `true`)
 - `presence_enabled`: `bool`, show the lobby in the player's Epic presence (default [`presence_enabled`](#presence_enabled) when the player has an Epic account, else `false`)
@@ -258,7 +258,7 @@ func search_by_bucket_id_async(bucket_id: String) -> Array[HLobby]
 
 C#: `HLobbies.SearchByBucketIdAsync`
 
-Search for lobbies in a bucket, set with the `bucket_id` setting of [`create_lobby_async()`](#create_lobby_async).<br /> Returns an `Array` of [`HLobby`](./hlobby.md), empty if none match or the search failed
+Search for lobbies in a bucket, set with the `bucket_id` setting of [`create_lobby_async()`](#create_lobby_async).<br /> Returns an `Array` of [`HLobby`](./hlobby.md), empty if none match or the search failed. Fails with `EOS.Result.InvalidParameters` when `bucket_id` is empty, as no lobby has an empty bucket id
 
 ### create_search {#create_search}
 

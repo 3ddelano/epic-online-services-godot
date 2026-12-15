@@ -19,7 +19,7 @@ HPresence.presence_changed.connect(func(epic_account_id: String) -> void:
 - `set_presence_async(status, rich_text, data)` sets the status and rich text and adds the data in one request. An empty `rich_text` clears it.
 - `set_status_async(status)`, `set_rich_text_async(text)`, `set_data_async(data)` and `remove_data_async(keys)` each change one part of the presence and leave the rest as it was. Data keys and values are stored as strings. An empty `data` or `keys` changes nothing and returns `true`.
 - `get_presence_async(epic_account_id)` returns an `HPresenceInfo` (status, rich text, data, join info, product and platform). Presence is shared between friends only, so reading someone who is not a friend fails. Pass `HAuth.epic_account_id` to read your own.
-- `presence_changed(epic_account_id)` is emitted when the local player's or a friend's presence changes.
+- `presence_changed(epic_account_id)` is emitted when the local player's or a friend's presence changes. It is not emitted once the player's Epic account is logged out, when the presence can no longer be read, so a handler like the one above doesn't fail during a logout.
 
 ## Join a friend's game
 

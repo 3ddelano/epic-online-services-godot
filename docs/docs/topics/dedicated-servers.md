@@ -55,7 +55,7 @@ func _ready() -> void:
 		printerr("Could not create the session: ", EOS.result_str(HSessions.last_result))
 ```
 
-- `HPlatform.is_server = true` creates the platform as a server, which never logs in. The calls that act for the local player (`HAuth`, `HStorage`, `HFriends`, ...) don't apply; use the ones that take a product user id, like `HSession.register_players_async()`.
+- `HPlatform.is_server = true` creates the platform as a server, which never logs in. The calls that act for the local player (`HAuth`, `HStorage`, `HFriends`, ...) don't apply; use the ones that take a product user id, like `HSession.register_players_async()`. One of those doesn't work on a server: EOS runs `HSessions.search_by_product_user_id_async()` only for a logged in player, so it fails with `InvalidParameters`.
 - `EOS.Platform.PlatformFlags.DisableOverlay` turns off the [social overlay](./overlay.md), which a server has no use for.
 - A separate `cache_directory` keeps the server's cache apart from a player's, when both run on one machine.
 - `host_address` is how players reach the server. Use its public address, as `host:port`. A session created without one gets its creator's public IP address, without a port, and any session can have a malformed one, so a player checks it before connecting, as below.

@@ -94,8 +94,8 @@ C#: `HSessions.CreateSessionAsync`
 
 Create a session and join it. Returns [`HSession`](./hsession.md) or `null`.<br /> `session_name` is the local name of the session, unique among the sessions the local player is in. [`get_session()`](#get_session) finds it by this name.<br /> `settings` is a `Dictionary` with any of these keys:
 
-- `max_players`: `int` (default `4`)
-- `bucket_id`: `String`, used to find the session with [`search_by_bucket_id_async()`](#search_by_bucket_id_async) (default `"default"`)
+- `max_players`: `int`, 1 to 1000 (default `4`)
+- `bucket_id`: `String`, used to find the session with [`search_by_bucket_id_async()`](#search_by_bucket_id_async), not empty (default `"default"`)
 - `permission_level`: [`EOS.Sessions.OnlineSessionPermissionLevel`](../api/sessions.md#onlinesessionpermissionlevel) (default `PublicAdvertised`)
 - `allow_join_in_progress`: `bool`, let players join after [`HSession.start_async()`](./hsession.md#start_async) (default `true`)
 - `allow_invites`: `bool` (default `true`)
@@ -146,7 +146,7 @@ func search_by_bucket_id_async(bucket_id: String) -> Array[HSession]
 
 C#: `HSessions.SearchByBucketIdAsync`
 
-Search for sessions in a bucket, set with the `bucket_id` setting of [`create_session_async()`](#create_session_async).<br /> Returns an `Array` of [`HSession`](./hsession.md), empty if none match or the search failed
+Search for sessions in a bucket, set with the `bucket_id` setting of [`create_session_async()`](#create_session_async).<br /> Returns an `Array` of [`HSession`](./hsession.md), empty if none match or the search failed. Fails with `EOS.Result.InvalidParameters` when `bucket_id` is empty, as no session has an empty bucket id
 
 ### search_by_session_id_async {#search_by_session_id_async}
 
@@ -166,7 +166,7 @@ func search_by_product_user_id_async(product_user_id: String) -> Array[HSession]
 
 C#: `HSessions.SearchByProductUserIdAsync`
 
-Search for the public sessions a player is registered in with [`HSession.register_players_async()`](./hsession.md#register_players_async). Creating or joining a session doesn't register the player.<br /> Returns an `Array` of [`HSession`](./hsession.md), empty if none match or the search failed. Fails with `EOS.Result.InvalidParameters` when `product_user_id` is not a product user id
+Search for the public sessions a player is registered in with [`HSession.register_players_async()`](./hsession.md#register_players_async). Creating or joining a session doesn't register the player.<br /> Returns an `Array` of [`HSession`](./hsession.md), empty if none match or the search failed. Fails with `EOS.Result.InvalidParameters` when `product_user_id` is not a product user id.<br /> EOS runs this search only for a logged in player: on a dedicated server, where nobody is logged in, it fails with `EOS.Result.InvalidParameters` for any id. The other searches work there
 
 ### query_invites_async {#query_invites_async}
 

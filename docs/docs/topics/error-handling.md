@@ -29,7 +29,7 @@ func create_match() -> void:
 
 ## Before setup and before login
 
-A call made before `HPlatform.setup_eos_async()` has created the platform doesn't reach the SDK: it fails with `EOS.Result.NotConfigured` and logs one line that says to call `HPlatform.setup_eos_async()` first. The same happens after `EOS.Platform.PlatformInterface.release()`, with a line that says the platform was released. `HPlatform.is_ready()` tells whether the platform is set up.
+A call made before `HPlatform.setup_eos_async()` has created the platform doesn't reach the SDK: it fails with `EOS.Result.NotConfigured` and logs one line that says to call `HPlatform.setup_eos_async()` first. The same happens after `EOS.Platform.PlatformInterface.release()`, with a line that says the platform was released. `HPlatform.is_ready()` tells whether the platform is set up. After a release nobody is logged in either: `HAuth.is_logged_in()` and `has_epic_account()` are `false`, though `HAuth.product_user_id` keeps its last value.
 
 A call that needs a logged in player fails with `EOS.Result.InvalidUser` when nobody is logged in, and so does a call that needs an Epic account (friends, presence, the store, user info and the overlay's friends list) when the player has none. `HAuth.is_logged_in()` and `HAuth.has_epic_account()` tell which login the player has. Calls a dedicated server makes without a login, like creating a session, aren't blocked; the SDK decides whether the client policy allows them. Those are the session calls, achievement and leaderboard definitions, leaderboard records and other players' scores, title storage, a player's external accounts and the P2P settings. A client policy that allows them without a user lets a game call them before login, for example to show news from title storage. With a policy that needs a user they fail with `EOS.Result.InvalidUser` and log the same `no user is logged in` line as the other calls.
 
@@ -82,6 +82,17 @@ Some results are normal. The rule: when a lookup asks for one thing that the gam
 | `HMultiplayer.host_async()`, `join_async()`, `quick_join_async()` | `Canceled` | `HMultiplayer.leave_async()` or a logout stopped the call. It is logged at the info level |
 | `HAuth.login_auto_async()` | | The attempt at the stored Epic login failed; it goes on to the next way to log in |
 
+Asking for what is already so is not a failure either. Deleting or unregistering something that isn't there returns `true` with `last_result` `Success`, since it ends the way the game asked, and it is logged only at the debug level:
+
+| Call | Returns `true` when |
+| --- | --- |
+| `HStorage.delete_async()` | The file doesn't exist |
+| `HAuth.delete_device_id_async()` | The device has no device id |
+| `HAuth.delete_persistent_auth_async()` | No Epic login is stored |
+| `HSession.unregister_players_async()`, `register_players_async()` | The players weren't registered, or already were |
+| `HAuth.cancel_login_async()` | No login waits for the player |
+| `HPresence.set_data_async({})`, `remove_data_async([])` | There is nothing to change |
+
 A bad argument is still a failure, with an error line and `operation_failed`: an id that isn't one, or a name the game itself got wrong, like a stat name that isn't a stat of the product (`NotFound`, and the log names the missing stats). So are lookups of something the game should already have, like a lobby id it got from a search that is gone by the time it joins.
 
 ## Common results
@@ -93,7 +104,7 @@ A bad argument is still a failure, with an error line and `operation_failed`: an
 | `InvalidUser` | No player is logged in, or the call needs an Epic account and the player logged in without one. `HAuth.logout_async()` also fails with it when nobody is logged in. See [Which login a feature needs](../getting-started.md#which-login-a-feature-needs) |
 | `InvalidParameters` | An argument is empty or out of range, or a product user id is not one. The log says which |
 | `NotFound` | The lobby, session, file or player doesn't exist, or the player isn't in that lobby |
-| `InvalidState` | A login call while a player is logged in (call `HAuth.logout_async()` first to switch players), or the object can't be used any more, like an `HLobby` that emitted `left` |
+| `InvalidState` | A login call while a player is logged in (call `HAuth.logout_async()` first to switch players), or the object can't be used for the call: an `HLobby` or `HSession` that emitted `left`, a member of such a lobby, or a search result the player hasn't joined, which can't be left or changed |
 | `AlreadyPending` | The same call is still running, or `HMultiplayer` already has a game |
 | `Canceled` | The call was stopped before it finished, for example by `HMultiplayer.leave_async()` |
 | `TimedOut`, `NoConnection` | The backend could not be reached. See [Application and network status](./initialization.md#application-and-network-status) |
@@ -116,6 +127,16 @@ func query_ownership(catalog_item_id: String) -> void:
 ```
 
 When an Options object misses a field the SDK needs, the call also prints an engine error that names the field.
+
+The low-level calls check little else: they pass your values to the SDK and return what it answers, and the SDK doesn't check everything either. Some examples:
+
+- Ids go to the SDK as they are. `EOS.CustomInvites.CustomInvitesInterface.send_custom_invite()` with a `target_user_ids` entry that isn't a product user id returns `Success`.
+- A value of another type is converted as Godot converts it. In `EOS.Stats.IngestStatOptions.stats`, an entry without `ingest_amount` ingests 0 and a String amount is read as a number.
+- `EOS.RTCAudio.RTCAudioInterface.send_audio()` clamps samples outside the int16 range.
+- `EOS.Logging.LoggingInterface.set_log_level()` returns `Success` for a category or level that doesn't exist.
+- A session search by `set_target_user_id()` fails with a bare `InvalidParameters` on a dedicated server, as EOS runs it only for a logged in player.
+
+The high-level calls check ids, types and ranges first and log what is wrong.
 
 ## Reference
 

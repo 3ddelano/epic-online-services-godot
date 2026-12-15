@@ -265,7 +265,7 @@ func set_eos_log_level(log_category: EOS.Logging.LogCategory, log_level: EOS.Log
 
 C#: `HPlatform.SetEosLogLevel`
 
-Set the logging level for the EOS SDK. Returns `true` when it worked
+Set the logging level for the EOS SDK. Returns `true` when it worked. A `log_category` or `log_level` that is not a value of its enum fails with `EOS.Result.InvalidParameters`, which the SDK itself doesn't check
 
 ### create_platform_async {#create_platform_async}
 

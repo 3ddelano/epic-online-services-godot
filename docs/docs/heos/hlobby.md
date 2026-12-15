@@ -499,7 +499,7 @@ func leave_async() -> bool
 
 C#: `HLobby.LeaveAsync`
 
-Leave the lobby Returns true if the leave was successful
+Leave the lobby. Returns `true` if it worked.<br /> On a search result the local player is not a member of, or a lobby that was already left (see [`is_active()`](#is_active)), it fails with `EOS.Result.InvalidState` without asking EOS, like [`HSession.leave_async()`](./hsession.md#leave_async)
 
 ### destroy_async {#destroy_async}
 
@@ -519,7 +519,7 @@ func can_invite(p_product_user_id: String) -> bool
 
 C#: `HLobby.CanInvite`
 
-Returns true if the current user can invite another user p\_product\_user\_id: The product user id of the user to invite
+Returns `true` if the local player can invite the player `p_product_user_id` with [`invite_async()`](#invite_async): the local player is in the lobby, it allows invites and has an open slot, and `p_product_user_id` is a product user id of a player who is not in it yet
 
 ### invite_async {#invite_async}
 

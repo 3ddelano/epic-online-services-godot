@@ -41,7 +41,7 @@ signal presence_changed(epic_account_id: String)
 
 C#: `HPresence.PresenceChanged`
 
-Emitted when the presence of the local user or one of their friends changes. Call [`get_presence_async()`](#get_presence_async) to read it
+Emitted when the presence of the local user or one of their friends changes. Call [`get_presence_async()`](#get_presence_async) to read it.<br /> It is emitted only while a user with an Epic account is logged in, so a change EOS reports during or after a logout, when the presence can no longer be read, is dropped
 
 ### join_game_requested {#join_game_requested}
 
