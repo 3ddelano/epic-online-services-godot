@@ -156,14 +156,14 @@ func _ready() -> void:
 
 #region Public methods
 
-## Whether a user is logged in to Epic Game Services, which lobbies, sessions, P2P, stats, achievements and the other Game Services features need. Same as [code]product_user_id != ""[/code]
+## Whether a user is logged in to Epic Game Services, which lobbies, sessions, P2P, stats, achievements and the other Game Services features need. It is [code]false[/code] again after the platform is released (see [method HPlatform.is_ready]), even though [member product_user_id] keeps its value
 func is_logged_in() -> bool:
-	return product_user_id != ""
+	return product_user_id != "" and _is_platform_ready()
 
 
-## Whether the logged in user has an Epic account, logged in to Epic Account Services. Friends, presence and user info need one; an anonymous (device id) login has none
+## Whether the logged in user has an Epic account, logged in to Epic Account Services. Friends, presence and user info need one; an anonymous (device id) login has none. Like [method is_logged_in], it is [code]false[/code] after the platform is released
 func has_epic_account() -> bool:
-	return epic_account_id != ""
+	return epic_account_id != "" and _is_platform_ready()
 
 
 ## Log in the way that fits the platform, without picking a login function. Returns [code]true[/code] when the user is logged in, also when they already were: then it changes nothing and emits no signal.[br]
@@ -279,7 +279,7 @@ func cancel_login_async() -> bool:
 	return HUtil._report_result(self, operation, result_code)
 
 
-## Delete the internally stored Epic refresh token
+## Delete the internally stored Epic refresh token. Returns [code]true[/code] when it worked, including when no token was stored
 func delete_persistent_auth_async(refresh_token: String = "") -> bool:
 	if not HUtil._check_ready(self, "HAuth.delete_persistent_auth_async", HUtil._NEEDS_PLATFORM):
 		return false
@@ -287,6 +287,9 @@ func delete_persistent_auth_async(refresh_token: String = "") -> bool:
 	var opts := EOS.Auth.DeletePersistentAuthOptions.new()
 	opts.refresh_token = refresh_token
 	var ret: Dictionary = await EOS.Auth.AuthInterface.delete_persistent_auth(opts).completed
+	if ret.result_code == EOS.Result.NotFound:
+		_log.debug("No stored Epic login to delete")
+		return HUtil._report_result(self, "HAuth.delete_persistent_auth_async", EOS.Result.Success)
 	return HUtil._report_result(self, "HAuth.delete_persistent_auth_async", ret.result_code)
 
 
@@ -300,7 +303,7 @@ func login_anonymous_async(p_user_display_name: String) -> bool:
 	return _report_login("HAuth.login_anonymous_async", await _login_anonymous_async(p_user_display_name))
 
 
-## Delete the device id stored on this device.
+## Delete the device id stored on this device. Returns [code]true[/code] when it worked, including when the device had none.[br]
 ## The next [method login_anonymous_async] will create a new device id and a new Product User ID.
 func delete_device_id_async() -> bool:
 	if not HUtil._check_ready(self, "HAuth.delete_device_id_async", HUtil._NEEDS_PLATFORM):
@@ -308,6 +311,9 @@ func delete_device_id_async() -> bool:
 	_log.debug("Deleting device id...")
 	var opts := EOS.Connect.DeleteDeviceIdOptions.new()
 	var ret: Dictionary = await EOS.Connect.ConnectInterface.delete_device_id(opts).completed
+	if ret.result_code == EOS.Result.NotFound:
+		_log.debug("No device id to delete")
+		return HUtil._report_result(self, "HAuth.delete_device_id_async", EOS.Result.Success)
 	return HUtil._report_result(self, "HAuth.delete_device_id_async", ret.result_code)
 
 
@@ -828,6 +834,11 @@ func _check_login_ready(operation: String, p_already_logged_in: bool) -> bool:
 		_log.error("%s failed: a user is already logged in. Call logout_async() first to log in as someone else" % operation)
 		result_code = EOS.Result.InvalidState
 	return result_code == EOS.Result.Success or _report_login(operation, result_code, false)
+
+
+func _is_platform_ready() -> bool:
+	var platform: Node = get_node_or_null(^"/root/HPlatform")
+	return platform != null and platform.call(&"is_ready")
 
 
 func _has_any_login() -> bool:

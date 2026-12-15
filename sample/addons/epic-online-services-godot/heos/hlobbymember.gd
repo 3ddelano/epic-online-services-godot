@@ -52,6 +52,8 @@ var _attributes_to_remove: Array[String] = []
 
 var _lobby_ref: WeakRef
 
+const _LOBBY_GONE := "the local player is no longer in the lobby of this member: it was left or destroyed"
+
 var _log := HLog.logger("HLobbyMember")
 
 #endregion
@@ -82,7 +84,7 @@ func get_attribute_value(key: String, default: Variant = null) -> Variant:
 	return attr.value if attr else default
 
 
-## Returns true if this member is muted
+## Returns [code]true[/code] if this member is muted: for the local member, whether it sends no audio, which is so from the start when it joined with [code]local_audio_device_input_starts_muted[/code] in [member HLobbies.local_rtc_options]; for another member, whether the local player muted them with [method set_muted_async]
 func is_muted() -> bool:
 	if HUtil._local_user_id() == product_user_id:
 		return rtc_state.is_audio_output_disabled
@@ -109,8 +111,10 @@ func set_muted_async(muted: bool) -> bool:
 	if not HUtil._check_ready(self, operation):
 		return false
 	var lobby := get_lobby()
-	if not lobby or not lobby.rtc_room_name:
-		return HUtil._report_result(self, operation, EOS.Result.InvalidState)
+	if not lobby or lobby.lobby_id == "":
+		return HUtil._report_problem(self, operation, EOS.Result.InvalidState, _LOBBY_GONE)
+	if not lobby.rtc_room_name:
+		return HUtil._report_problem(self, operation, EOS.Result.InvalidState, "the lobby has no RTC room. Create it with rtc_room_enabled")
 
 	if HUtil._local_user_id() == product_user_id:
 		_log.debug("%s ourself" % ("Muting" if muted else "Unmuting"))
@@ -146,8 +150,8 @@ func set_hard_muted_async(muted: bool) -> bool:
 	if not HUtil._check_ready(self, operation):
 		return false
 	var lobby := get_lobby()
-	if not lobby:
-		return HUtil._report_result(self, operation, EOS.Result.InvalidState)
+	if not lobby or lobby.lobby_id == "":
+		return HUtil._report_problem(self, operation, EOS.Result.InvalidState, _LOBBY_GONE)
 	if not lobby.is_owner():
 		return HUtil._report_result(self, operation, EOS.Result.LobbyNotOwner)
 	_log.debug("%s member: product_user_id=%s" % ["Hard-muting" if muted else "Un hard-muting", product_user_id])
@@ -173,8 +177,8 @@ func kick_async() -> bool:
 	if not HUtil._check_ready(self, operation):
 		return false
 	var lobby := get_lobby()
-	if not lobby:
-		return HUtil._report_result(self, operation, EOS.Result.InvalidState)
+	if not lobby or lobby.lobby_id == "":
+		return HUtil._report_problem(self, operation, EOS.Result.InvalidState, _LOBBY_GONE)
 	if is_self():
 		_log.error("%s failed: the local player can't kick themselves. Use HLobby.leave_async() to leave the lobby" % operation)
 		return HUtil._report_result(self, operation, EOS.Result.InvalidParameters, false)
@@ -199,8 +203,8 @@ func promote_async() -> bool:
 	if not HUtil._check_ready(self, operation):
 		return false
 	var lobby := get_lobby()
-	if not lobby:
-		return HUtil._report_result(self, operation, EOS.Result.InvalidState)
+	if not lobby or lobby.lobby_id == "":
+		return HUtil._report_problem(self, operation, EOS.Result.InvalidState, _LOBBY_GONE)
 	if not lobby.is_owner():
 		return HUtil._report_result(self, operation, EOS.Result.LobbyNotOwner)
 

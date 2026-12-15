@@ -345,7 +345,7 @@ func is_logged_in() -> bool
 
 C#: `HAuth.IsLoggedIn`
 
-Whether a user is logged in to Epic Game Services, which lobbies, sessions, P2P, stats, achievements and the other Game Services features need. Same as `product_user_id != ""`
+Whether a user is logged in to Epic Game Services, which lobbies, sessions, P2P, stats, achievements and the other Game Services features need. It is `false` again after the platform is released (see [`HPlatform.is_ready()`](./hplatform.md#is_ready)), even though [`product_user_id`](#product_user_id) keeps its value
 
 ### has_epic_account {#has_epic_account}
 
@@ -355,7 +355,7 @@ func has_epic_account() -> bool
 
 C#: `HAuth.HasEpicAccount`
 
-Whether the logged in user has an Epic account, logged in to Epic Account Services. Friends, presence and user info need one; an anonymous (device id) login has none
+Whether the logged in user has an Epic account, logged in to Epic Account Services. Friends, presence and user info need one; an anonymous (device id) login has none. Like [`is_logged_in()`](#is_logged_in), it is `false` after the platform is released
 
 ### login_auto_async {#login_auto_async}
 
@@ -455,7 +455,7 @@ func delete_persistent_auth_async(refresh_token: String = "") -> bool
 
 C#: `HAuth.DeletePersistentAuthAsync`
 
-Delete the internally stored Epic refresh token
+Delete the internally stored Epic refresh token. Returns `true` when it worked, including when no token was stored
 
 ### login_anonymous_async {#login_anonymous_async}
 
@@ -475,7 +475,7 @@ func delete_device_id_async() -> bool
 
 C#: `HAuth.DeleteDeviceIdAsync`
 
-Delete the device id stored on this device. The next [`login_anonymous_async()`](#login_anonymous_async) will create a new device id and a new Product User ID.
+Delete the device id stored on this device. Returns `true` when it worked, including when the device had none.<br /> The next [`login_anonymous_async()`](#login_anonymous_async) will create a new device id and a new Product User ID.
 
 ### get_user_info_async {#get_user_info_async}
 

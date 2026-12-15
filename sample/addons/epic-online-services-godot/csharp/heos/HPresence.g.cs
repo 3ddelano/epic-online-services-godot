@@ -23,7 +23,7 @@ public static partial class HPresence
     public delegate void PresenceChangedEventHandler(string epicAccountId);
 
     /// <summary>
-    /// Emitted when the presence of the local user or one of their friends changes. Call <see cref="GetPresenceAsync"/> to read it
+    /// Emitted when the presence of the local user or one of their friends changes. Call <see cref="GetPresenceAsync"/> to read it.<br/> It is emitted only while a user with an Epic account is logged in, so a change EOS reports during or after a logout, when the presence can no longer be read, is dropped
     /// </summary>
     public static event PresenceChangedEventHandler PresenceChanged { add => Signals.Connect(Node, "presence_changed", value, live => Callable.From((Variant a0) => { if (live()) value(a0.AsString()); })); remove => Signals.Disconnect(Node, "presence_changed", value); }
 

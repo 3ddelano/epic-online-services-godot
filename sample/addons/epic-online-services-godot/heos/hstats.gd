@@ -81,14 +81,14 @@ func get_stat_async(stat_name: String, product_user_id: String = "") -> HStat:
 func ingest_async(stats: Dictionary) -> bool:
 	if not HUtil._check_ready(self, "HStats.ingest_async"):
 		return false
-	return HUtil._report_result(self, "HStats.ingest_async", await _ingest_async(stats))
+	return _report_ingest("HStats.ingest_async", await _ingest_async(stats))
 
 
 ## Ingest a stat by the specified amount. Returns true if it worked. Like [method ingest_async], it succeeds for a name that is not a stat of this product
 func ingest_stat_async(stat_name: String, ingest_amount: int) -> bool:
 	if not HUtil._check_ready(self, "HStats.ingest_stat_async"):
 		return false
-	return HUtil._report_result(self, "HStats.ingest_stat_async", await _ingest_async({stat_name: ingest_amount}))
+	return _report_ingest("HStats.ingest_stat_async", await _ingest_async({stat_name: ingest_amount}))
 
 
 #endregion
@@ -132,16 +132,25 @@ func _missing_stats_async(target_user_id: String, stat_names: PackedStringArray)
 	return missing if not missing.is_empty() else stat_names
 
 
-func _ingest_async(stats: Dictionary) -> EOS.Result:
-	if stats.is_empty() or stats.size() > _MAX_INGEST_STATS:
-		return EOS.Result.InvalidParameters
+func _report_ingest(operation: String, ret: Dictionary) -> bool:
+	if ret.problem != "":
+		return HUtil._report_problem(self, operation, ret.result_code, ret.problem)
+	return HUtil._report_result(self, operation, ret.result_code)
+
+
+func _ingest_async(stats: Dictionary) -> Dictionary:
+	if stats.is_empty():
+		return {result_code = EOS.Result.InvalidParameters, problem = "stats is empty, pass at least one stat name and amount"}
+	if stats.size() > _MAX_INGEST_STATS:
+		return {result_code = EOS.Result.InvalidParameters, problem = "stats has %d entries, EOS takes up to %d in one request" % [stats.size(), _MAX_INGEST_STATS]}
 
 	var ingest_data: Array[Dictionary] = []
 	for stat_name: Variant in stats:
 		var amount: Variant = stats[stat_name]
-		if not (stat_name is String or stat_name is StringName) or str(stat_name) == "" or typeof(amount) != TYPE_INT:
-			_log.error("Invalid stat to ingest: name=%s, amount=%s" % [stat_name, amount])
-			return EOS.Result.InvalidParameters
+		if not (stat_name is String or stat_name is StringName) or str(stat_name) == "":
+			return {result_code = EOS.Result.InvalidParameters, problem = "stat names must be non-empty Strings, got %s" % var_to_str(stat_name)}
+		if typeof(amount) != TYPE_INT:
+			return {result_code = EOS.Result.InvalidParameters, problem = "the amount of %s must be an int, got %s" % [stat_name, type_string(typeof(amount))]}
 		ingest_data.append({stat_name = str(stat_name), ingest_amount = amount})
 
 	_log.debug("Ingesting stats: %s" % [stats])
@@ -150,6 +159,6 @@ func _ingest_async(stats: Dictionary) -> EOS.Result:
 	opts.target_user_id = HUtil._local_user_id()
 	opts.stats = ingest_data
 	var ret: Dictionary = await EOS.Stats.StatsInterface.ingest_stat(opts).completed
-	return ret.result_code
+	return {result_code = ret.result_code, problem = ""}
 
 #endregion

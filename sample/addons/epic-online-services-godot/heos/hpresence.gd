@@ -3,7 +3,8 @@ extends Node
 
 #region Signals
 
-## Emitted when the presence of the local user or one of their friends changes. Call [method get_presence_async] to read it
+## Emitted when the presence of the local user or one of their friends changes. Call [method get_presence_async] to read it.[br]
+## It is emitted only while a user with an Epic account is logged in, so a change EOS reports during or after a logout, when the presence can no longer be read, is dropped
 signal presence_changed(epic_account_id: String)
 
 ## Emitted when the local player clicks Join on a friend in the Epic social overlay, for a friend whose presence has join info set with [method set_join_info_async].[br]
@@ -184,6 +185,9 @@ func _on_presence_interface_join_game_accepted(data: Dictionary) -> void:
 
 
 func _on_presence_interface_on_presence_changed(data: Dictionary) -> void:
+	if not HUtil._has_epic_account():
+		_log.debug("Presence changed while no Epic account is logged in, not emitting presence_changed")
+		return
 	presence_changed.emit(data.get("presence_user_id", ""))
 
 #endregion

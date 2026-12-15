@@ -89,6 +89,8 @@ var attributes: Array[Dictionary] = []
 
 #region Private vars
 
+const _NOT_IN_SESSION := "the local player is not in this session: it is a search result or was left"
+
 var _log := HLog.logger("HSession")
 
 var _session_details: EOSGSessionDetails
@@ -143,8 +145,10 @@ func get_attribute_value(key: String, default: Variant = null) -> Variant:
 
 ## Set a session attribute, replacing any earlier value for [param key].[br]
 ## [param value] is a [bool], [int], [float] or [String]. An advertised attribute can be searched with [method HSessions.search_by_attribute_async]. Call [method update_async] to send the change.[br]
-## Returns [code]false[/code] with [code]EOS.Result.InvalidParameters[/code] in [member last_result] if [param key] is empty or [param value] has another type. Only the owner can change attributes: in a session the local player doesn't own it fails with [code]EOS.Result.SessionsNoPermission[/code].
+## Returns [code]false[/code] with [code]EOS.Result.InvalidParameters[/code] in [member last_result] if [param key] is empty or [param value] has another type. Only the owner can change attributes: in a session the local player doesn't own it fails with [code]EOS.Result.SessionsNoPermission[/code], and on a search result or a session that was left (see [method is_active]) with [code]EOS.Result.InvalidState[/code].
 func set_attribute(key: String, value: Variant, advertisement_type: EOS.Sessions.SessionAttributeAdvertisementType = EOS.Sessions.SessionAttributeAdvertisementType.Advertise) -> bool:
+	if not is_active():
+		return HUtil._report_problem(self, "HSession.set_attribute", EOS.Result.InvalidState, _NOT_IN_SESSION)
 	var res := _owner_write_result()
 	if res == EOS.Result.Success:
 		var problem := HUtil._attribute_problem(key, value)
@@ -157,8 +161,10 @@ func set_attribute(key: String, value: Variant, advertisement_type: EOS.Sessions
 
 
 ## Remove the session attribute [param key]. Call [method update_async] to send the change.[br]
-## Returns [code]false[/code] with [code]EOS.Result.InvalidParameters[/code] in [member last_result] if [param key] is empty. Only the owner can change attributes: in a session the local player doesn't own it fails with [code]EOS.Result.SessionsNoPermission[/code].
+## Returns [code]false[/code] with [code]EOS.Result.InvalidParameters[/code] in [member last_result] if [param key] is empty. Only the owner can change attributes: in a session the local player doesn't own it fails with [code]EOS.Result.SessionsNoPermission[/code], and on a search result or a session that was left (see [method is_active]) with [code]EOS.Result.InvalidState[/code].
 func remove_attribute(key: String) -> bool:
+	if not is_active():
+		return HUtil._report_problem(self, "HSession.remove_attribute", EOS.Result.InvalidState, _NOT_IN_SESSION)
 	var res := _owner_write_result()
 	if res == EOS.Result.Success:
 		if key.is_empty():
@@ -175,6 +181,8 @@ func remove_attribute(key: String) -> bool:
 func update_async() -> bool:
 	if not HUtil._check_ready(self, "HSession.update_async", HUtil._NEEDS_PLATFORM):
 		return false
+	if not is_active():
+		return HUtil._report_problem(self, "HSession.update_async", EOS.Result.InvalidState, _NOT_IN_SESSION)
 	return HUtil._report_result(self, "HSession.update_async", await _update_async())
 
 
@@ -218,14 +226,14 @@ func end_async() -> bool:
 
 ## Register players with the session, e.g. when they connect to the game server. Registered players count towards [member max_players].[br]
 ## For a player who doesn't own the session, EOS changes only the session on this device, which lets other players mirror the owner's calls: the backend, other players and searches don't see it.[br]
-## Returns [code]true[/code] if it worked. Players sanctioned by Epic are not registered when [member sanctions_enabled] is [code]true[/code].
+## Returns [code]true[/code] if it worked, also when the players were already registered. Players sanctioned by Epic are not registered when [member sanctions_enabled] is [code]true[/code]. An empty [param product_user_ids] fails with [code]EOS.Result.InvalidParameters[/code].
 func register_players_async(product_user_ids: PackedStringArray) -> bool:
 	if not HUtil._check_ready(self, "HSession.register_players_async", HUtil._NEEDS_PLATFORM):
 		return false
 	if not is_active():
 		return HUtil._report_result(self, "HSession.register_players_async", EOS.Result.InvalidState)
 	if product_user_ids.is_empty():
-		return HUtil._report_result(self, "HSession.register_players_async", EOS.Result.InvalidParameters)
+		return HUtil._report_problem(self, "HSession.register_players_async", EOS.Result.InvalidParameters, "product_user_ids is empty")
 	if not HUtil._check_product_user_ids(self, "HSession.register_players_async", product_user_ids):
 		return false
 	_log.debug("Registering players: session_name=%s, count=%d" % [session_name, product_user_ids.size()])
@@ -233,6 +241,9 @@ func register_players_async(product_user_ids: PackedStringArray) -> bool:
 	opts.session_name = session_name
 	opts.players_to_register = product_user_ids
 	var ret: Dictionary = await EOS.Sessions.SessionsInterface.register_players(opts).completed
+	if ret.result_code == EOS.Result.NoChange:
+		_log.debug("The players were already registered: session_name=%s" % session_name)
+		return HUtil._report_result(self, "HSession.register_players_async", EOS.Result.Success)
 	if not EOS.is_success(ret):
 		return HUtil._report_result(self, "HSession.register_players_async", ret.result_code)
 	_refresh_active()
@@ -242,14 +253,14 @@ func register_players_async(product_user_ids: PackedStringArray) -> bool:
 
 ## Unregister players from the session, e.g. when they leave the game server.[br]
 ## For a player who doesn't own the session, EOS changes only the session on this device, which lets other players mirror the owner's calls: the backend, other players and searches don't see it.[br]
-## Returns [code]true[/code] if it worked
+## Returns [code]true[/code] if it worked, also when the players were not registered. An empty [param product_user_ids] fails with [code]EOS.Result.InvalidParameters[/code]
 func unregister_players_async(product_user_ids: PackedStringArray) -> bool:
 	if not HUtil._check_ready(self, "HSession.unregister_players_async", HUtil._NEEDS_PLATFORM):
 		return false
 	if not is_active():
 		return HUtil._report_result(self, "HSession.unregister_players_async", EOS.Result.InvalidState)
 	if product_user_ids.is_empty():
-		return HUtil._report_result(self, "HSession.unregister_players_async", EOS.Result.InvalidParameters)
+		return HUtil._report_problem(self, "HSession.unregister_players_async", EOS.Result.InvalidParameters, "product_user_ids is empty")
 	if not HUtil._check_product_user_ids(self, "HSession.unregister_players_async", product_user_ids):
 		return false
 	_log.debug("Unregistering players: session_name=%s, count=%d" % [session_name, product_user_ids.size()])
@@ -257,6 +268,9 @@ func unregister_players_async(product_user_ids: PackedStringArray) -> bool:
 	opts.session_name = session_name
 	opts.players_to_unregister = product_user_ids
 	var ret: Dictionary = await EOS.Sessions.SessionsInterface.unregister_players(opts).completed
+	if ret.result_code == EOS.Result.NoChange:
+		_log.debug("The players were not registered: session_name=%s" % session_name)
+		return HUtil._report_result(self, "HSession.unregister_players_async", EOS.Result.Success)
 	if not EOS.is_success(ret):
 		return HUtil._report_result(self, "HSession.unregister_players_async", ret.result_code)
 	_refresh_active()
@@ -293,10 +307,12 @@ func refresh_async() -> bool:
 
 
 ## Leave the session. For the owner this destroys it, the same as [method destroy_async].[br]
-## Returns [code]true[/code] if it worked
+## Returns [code]true[/code] if it worked. On a search result or a session that was already left (see [method is_active]) it fails with [code]EOS.Result.InvalidState[/code], like [method HLobby.leave_async]
 func leave_async() -> bool:
 	if not HUtil._check_ready(self, "HSession.leave_async", HUtil._NEEDS_PLATFORM):
 		return false
+	if not is_active():
+		return HUtil._report_problem(self, "HSession.leave_async", EOS.Result.InvalidState, _NOT_IN_SESSION)
 	var reason := LeaveReason.DESTROYED if is_owner() else LeaveReason.LEFT
 	return HUtil._report_result(self, "HSession.leave_async", await _destroy_async(reason))
 
@@ -306,7 +322,9 @@ func leave_async() -> bool:
 func destroy_async() -> bool:
 	if not HUtil._check_ready(self, "HSession.destroy_async", HUtil._NEEDS_PLATFORM):
 		return false
-	if is_active() and not is_owner():
+	if not is_active():
+		return HUtil._report_problem(self, "HSession.destroy_async", EOS.Result.InvalidState, _NOT_IN_SESSION)
+	if not is_owner():
 		return HUtil._report_result(self, "HSession.destroy_async", EOS.Result.SessionsNoPermission)
 	return HUtil._report_result(self, "HSession.destroy_async", await _destroy_async(LeaveReason.DESTROYED))
 

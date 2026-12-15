@@ -558,7 +558,8 @@ func _join_eos(target: Variant, operation: String, report: bool, timeout: float)
 	var given: HLobby = target if target is HLobby else null
 	var lobby_id: String = given.lobby_id if given else (str(target) if target is String else "")
 	if lobby_id == "" or (given != null and given._lobby_details == null):
-		return _fail(operation, EOS.Result.InvalidParameters, report)
+		_log_failure("%s failed: the target must be a lobby id or an HLobby from a search or an invite" % operation, report)
+		return _fail(operation, EOS.Result.InvalidParameters, report, false)
 
 	var deadline: int = Time.get_ticks_msec() + int(timeout * 1000.0)
 	var joined_lobby: HLobby = null

@@ -195,6 +195,11 @@ static func _report_result(source: Object, operation: String, result_code: EOS.R
 	return false
 
 
+static func _report_problem(source: Object, operation: String, result_code: EOS.Result, problem: String) -> bool:
+	HLog.logger(operation.get_slice(".", 0)).error("%s failed: %s" % [operation, problem])
+	return _report_result(source, operation, result_code, false)
+
+
 static func _report_lookup(source: Object, operation: String, result_code: EOS.Result, missing: String) -> bool:
 	if result_code != EOS.Result.NotFound:
 		return _report_result(source, operation, result_code)
@@ -241,11 +246,14 @@ static func _check_epic_account_ids(source: Object, operation: String, epic_acco
 
 static func _check_ids(source: Object, operation: String, ids: PackedStringArray, kind: String, example: String) -> bool:
 	for id: String in ids:
-		if id.length() != _ID_LENGTH or not id.to_lower().lstrip("0123456789abcdef").is_empty():
+		if not _is_id(id):
 			var reason := "the %s is empty" % kind.substr(kind.find(" ") + 1) if id.is_empty() else "%s has %d hexadecimal characters, like %s" % [kind, _ID_LENGTH, example]
-			HLog.logger(operation.get_slice(".", 0)).error("%s failed: %s" % [operation, reason])
-			return _report_result(source, operation, EOS.Result.InvalidParameters, false)
+			return _report_problem(source, operation, EOS.Result.InvalidParameters, reason)
 	return true
+
+
+static func _is_id(id: String) -> bool:
+	return id.length() == _ID_LENGTH and id.to_lower().lstrip("0123456789abcdef").is_empty()
 
 
 static func _acknowledge_ui_event(ui_event_id: int, result_code: EOS.Result) -> void:

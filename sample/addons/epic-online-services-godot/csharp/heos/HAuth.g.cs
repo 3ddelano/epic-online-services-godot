@@ -178,12 +178,12 @@ public static partial class HAuth
     public static AutoLoginModeEnum AutoLoginMode { get => (AutoLoginModeEnum)Node.Get("auto_login_mode").AsInt64(); set => Node.Set("auto_login_mode", (long)value); }
 
     /// <summary>
-    /// Whether a user is logged in to Epic Game Services, which lobbies, sessions, P2P, stats, achievements and the other Game Services features need. Same as <c>product_user_id != ""</c>
+    /// Whether a user is logged in to Epic Game Services, which lobbies, sessions, P2P, stats, achievements and the other Game Services features need. It is <c>false</c> again after the platform is released (see <see cref="HPlatform.IsReady"/>), even though <see cref="ProductUserId"/> keeps its value
     /// </summary>
     public static bool IsLoggedIn() => Node.Call("is_logged_in").AsBool();
 
     /// <summary>
-    /// Whether the logged in user has an Epic account, logged in to Epic Account Services. Friends, presence and user info need one; an anonymous (device id) login has none
+    /// Whether the logged in user has an Epic account, logged in to Epic Account Services. Friends, presence and user info need one; an anonymous (device id) login has none. Like <see cref="IsLoggedIn"/>, it is <c>false</c> after the platform is released
     /// </summary>
     public static bool HasEpicAccount() => Node.Call("has_epic_account").AsBool();
 
@@ -233,7 +233,7 @@ public static partial class HAuth
     public static async Task<bool> CancelLoginAsync() => (await Heos.Await(Node, Node.Call("cancel_login_async"))).AsBool();
 
     /// <summary>
-    /// Delete the internally stored Epic refresh token
+    /// Delete the internally stored Epic refresh token. Returns <c>true</c> when it worked, including when no token was stored
     /// </summary>
     public static async Task<bool> DeletePersistentAuthAsync(string refreshToken = "") => (await Heos.Await(Node, Node.Call("delete_persistent_auth_async", refreshToken))).AsBool();
 
@@ -243,7 +243,7 @@ public static partial class HAuth
     public static async Task<bool> LoginAnonymousAsync(string userDisplayName) => (await Heos.Await(Node, Node.Call("login_anonymous_async", userDisplayName))).AsBool();
 
     /// <summary>
-    /// Delete the device id stored on this device. The next <see cref="LoginAnonymousAsync"/> will create a new device id and a new Product User ID.
+    /// Delete the device id stored on this device. Returns <c>true</c> when it worked, including when the device had none.<br/> The next <see cref="LoginAnonymousAsync"/> will create a new device id and a new Product User ID.
     /// </summary>
     public static async Task<bool> DeleteDeviceIdAsync() => (await Heos.Await(Node, Node.Call("delete_device_id_async"))).AsBool();
 

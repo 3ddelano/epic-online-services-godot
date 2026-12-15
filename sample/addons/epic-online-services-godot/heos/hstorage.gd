@@ -159,11 +159,15 @@ func delete_async(file_name: String) -> bool:
 	return HUtil._report_result(self, "HStorage.delete_async", ret.result_code)
 
 
-## Returns the Title Storage files that have any of [param tags]. Title Storage files are uploaded in the Developer Portal and every player can read them. The array is empty on failure; [member last_result] tells a failure from no files. A file whose details can't be read is skipped and logged
+## Returns the Title Storage files that have any of [param tags]. Title Storage files are uploaded in the Developer Portal and every player can read them. The array is empty on failure; [member last_result] tells a failure from no files. A file whose details can't be read is skipped and logged.[br]
+## EOS lists Title Storage files by tag only, so an empty [param tags] fails with [code]EOS.Result.InvalidParameters[/code]
 func list_title_files_async(tags: PackedStringArray) -> Array[HStorageFile]:
 	var operation := "HStorage.list_title_files_async"
 	var files: Array[HStorageFile] = []
 	if not _is_configured(operation, HUtil._NEEDS_PLATFORM):
+		return files
+	if tags.is_empty():
+		HUtil._report_problem(self, operation, EOS.Result.InvalidParameters, "tags is empty. EOS lists Title Storage files by tag, so pass at least one")
 		return files
 	var opts := EOS.TitleStorage.QueryFileListOptions.new()
 	opts.list_of_tags = tags

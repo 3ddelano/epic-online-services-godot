@@ -88,7 +88,7 @@ public static partial class HStorage
     public static async Task<bool> DeleteAsync(string fileName) => (await Heos.Await(Node, Node.Call("delete_async", fileName))).AsBool();
 
     /// <summary>
-    /// Returns the Title Storage files that have any of <paramref name="tags"/>. Title Storage files are uploaded in the Developer Portal and every player can read them. The array is empty on failure; <see cref="LastResult"/> tells a failure from no files. A file whose details can't be read is skipped and logged
+    /// Returns the Title Storage files that have any of <paramref name="tags"/>. Title Storage files are uploaded in the Developer Portal and every player can read them. The array is empty on failure; <see cref="LastResult"/> tells a failure from no files. A file whose details can't be read is skipped and logged.<br/> EOS lists Title Storage files by tag only, so an empty <paramref name="tags"/> fails with <c>EOS.Result.InvalidParameters</c>
     /// </summary>
     public static async Task<IReadOnlyList<HStorageFile>> ListTitleFilesAsync(IEnumerable<string> tags) => Heos.Objects(await Heos.Await(Node, Node.Call("list_title_files_async", Heos.Strings(tags))), o => new HStorageFile(o));
 

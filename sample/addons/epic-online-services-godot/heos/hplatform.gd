@@ -102,8 +102,12 @@ func initialize_async(opts: EOS.Platform.InitializeOptions) -> bool:
 	return HUtil._report_result(self, "HPlatform.initialize_async", EOS.Result.Success if res == EOS.Result.AlreadyConfigured else res)
 
 
-## Set the logging level for the EOS SDK. Returns [code]true[/code] when it worked
+## Set the logging level for the EOS SDK. Returns [code]true[/code] when it worked. A [param log_category] or [param log_level] that is not a value of its enum fails with [code]EOS.Result.InvalidParameters[/code], which the SDK itself doesn't check
 func set_eos_log_level(log_category: EOS.Logging.LogCategory, log_level: EOS.Logging.LogLevel) -> bool:
+	if not log_category in EOS.Logging.LogCategory.values():
+		return HUtil._report_problem(self, "HPlatform.set_eos_log_level", EOS.Result.InvalidParameters, "log_category must be an EOS.Logging.LogCategory, got %d" % log_category)
+	if not log_level in EOS.Logging.LogLevel.values():
+		return HUtil._report_problem(self, "HPlatform.set_eos_log_level", EOS.Result.InvalidParameters, "log_level must be an EOS.Logging.LogLevel, got %d" % log_level)
 	var log_cat_str: String = str(EOS.Logging.LogCategory.find_key(log_category))
 	_log.verbose("Setting log level: log_category=%s, log_level=%s" % [log_cat_str, log_level])
 	var res: EOS.Result = EOS.Logging.LoggingInterface.set_log_level(log_category, log_level)

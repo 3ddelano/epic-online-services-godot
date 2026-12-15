@@ -317,7 +317,7 @@ func set_attribute(key: String, value: Variant, advertisement_type: EOS.Sessions
 
 C#: `HSession.SetAttribute`
 
-Set a session attribute, replacing any earlier value for `key`.<br /> `value` is a `bool`, `int`, `float` or `String`. An advertised attribute can be searched with [`HSessions.search_by_attribute_async()`](./hsessions.md#search_by_attribute_async). Call [`update_async()`](#update_async) to send the change.<br /> Returns `false` with `EOS.Result.InvalidParameters` in [`last_result`](#last_result) if `key` is empty or `value` has another type. Only the owner can change attributes: in a session the local player doesn't own it fails with `EOS.Result.SessionsNoPermission`.
+Set a session attribute, replacing any earlier value for `key`.<br /> `value` is a `bool`, `int`, `float` or `String`. An advertised attribute can be searched with [`HSessions.search_by_attribute_async()`](./hsessions.md#search_by_attribute_async). Call [`update_async()`](#update_async) to send the change.<br /> Returns `false` with `EOS.Result.InvalidParameters` in [`last_result`](#last_result) if `key` is empty or `value` has another type. Only the owner can change attributes: in a session the local player doesn't own it fails with `EOS.Result.SessionsNoPermission`, and on a search result or a session that was left (see [`is_active()`](#is_active)) with `EOS.Result.InvalidState`.
 
 ### remove_attribute {#remove_attribute}
 
@@ -327,7 +327,7 @@ func remove_attribute(key: String) -> bool
 
 C#: `HSession.RemoveAttribute`
 
-Remove the session attribute `key`. Call [`update_async()`](#update_async) to send the change.<br /> Returns `false` with `EOS.Result.InvalidParameters` in [`last_result`](#last_result) if `key` is empty. Only the owner can change attributes: in a session the local player doesn't own it fails with `EOS.Result.SessionsNoPermission`.
+Remove the session attribute `key`. Call [`update_async()`](#update_async) to send the change.<br /> Returns `false` with `EOS.Result.InvalidParameters` in [`last_result`](#last_result) if `key` is empty. Only the owner can change attributes: in a session the local player doesn't own it fails with `EOS.Result.SessionsNoPermission`, and on a search result or a session that was left (see [`is_active()`](#is_active)) with `EOS.Result.InvalidState`.
 
 ### update_async {#update_async}
 
@@ -367,7 +367,7 @@ func register_players_async(product_user_ids: PackedStringArray) -> bool
 
 C#: `HSession.RegisterPlayersAsync`
 
-Register players with the session, e.g. when they connect to the game server. Registered players count towards [`max_players`](#max_players).<br /> For a player who doesn't own the session, EOS changes only the session on this device, which lets other players mirror the owner's calls: the backend, other players and searches don't see it.<br /> Returns `true` if it worked. Players sanctioned by Epic are not registered when [`sanctions_enabled`](#sanctions_enabled) is `true`.
+Register players with the session, e.g. when they connect to the game server. Registered players count towards [`max_players`](#max_players).<br /> For a player who doesn't own the session, EOS changes only the session on this device, which lets other players mirror the owner's calls: the backend, other players and searches don't see it.<br /> Returns `true` if it worked, also when the players were already registered. Players sanctioned by Epic are not registered when [`sanctions_enabled`](#sanctions_enabled) is `true`. An empty `product_user_ids` fails with `EOS.Result.InvalidParameters`.
 
 ### unregister_players_async {#unregister_players_async}
 
@@ -377,7 +377,7 @@ func unregister_players_async(product_user_ids: PackedStringArray) -> bool
 
 C#: `HSession.UnregisterPlayersAsync`
 
-Unregister players from the session, e.g. when they leave the game server.<br /> For a player who doesn't own the session, EOS changes only the session on this device, which lets other players mirror the owner's calls: the backend, other players and searches don't see it.<br /> Returns `true` if it worked
+Unregister players from the session, e.g. when they leave the game server.<br /> For a player who doesn't own the session, EOS changes only the session on this device, which lets other players mirror the owner's calls: the backend, other players and searches don't see it.<br /> Returns `true` if it worked, also when the players were not registered. An empty `product_user_ids` fails with `EOS.Result.InvalidParameters`
 
 ### invite_async {#invite_async}
 
@@ -407,7 +407,7 @@ func leave_async() -> bool
 
 C#: `HSession.LeaveAsync`
 
-Leave the session. For the owner this destroys it, the same as [`destroy_async()`](#destroy_async).<br /> Returns `true` if it worked
+Leave the session. For the owner this destroys it, the same as [`destroy_async()`](#destroy_async).<br /> Returns `true` if it worked. On a search result or a session that was already left (see [`is_active()`](#is_active)) it fails with `EOS.Result.InvalidState`, like [`HLobby.leave_async()`](./hlobby.md#leave_async)
 
 ### destroy_async {#destroy_async}
 

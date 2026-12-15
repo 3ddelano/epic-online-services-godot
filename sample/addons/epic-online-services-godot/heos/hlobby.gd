@@ -277,11 +277,13 @@ func update_async() -> bool:
 	return HUtil._report_result(self, "HLobby.update_async", await _update_async())
 
 
-## Leave the lobby
-## Returns true if the leave was successful
+## Leave the lobby. Returns [code]true[/code] if it worked.[br]
+## On a search result the local player is not a member of, or a lobby that was already left (see [method is_active]), it fails with [code]EOS.Result.InvalidState[/code] without asking EOS, like [method HSession.leave_async]
 func leave_async() -> bool:
 	if not HUtil._check_ready(self, "HLobby.leave_async"):
 		return false
+	if not is_active():
+		return HUtil._report_problem(self, "HLobby.leave_async", EOS.Result.InvalidState, "the local player is not in this lobby: it is a search result or was left")
 	return HUtil._report_result(self, "HLobby.leave_async", await _leave_async())
 
 
@@ -293,10 +295,9 @@ func destroy_async() -> bool:
 	return HUtil._report_result(self, "HLobby.destroy_async", await _destroy_async())
 
 
-## Returns true if the current user can invite another user
-## p_product_user_id: The product user id of the user to invite
+## Returns [code]true[/code] if the local player can invite the player [param p_product_user_id] with [method invite_async]: the local player is in the lobby, it allows invites and has an open slot, and [param p_product_user_id] is a product user id of a player who is not in it yet
 func can_invite(p_product_user_id: String) -> bool:
-	if lobby_id == "":
+	if lobby_id == "" or not HUtil._is_id(p_product_user_id):
 		return false
 	
 	if not get_current_member():
@@ -625,6 +626,12 @@ func _copy_lobby_data(p_lobby_id: String) -> EOS.Result:
 		return copy_ret.result_code
 
 	return _init_from_details(copy_ret.lobby_details)
+
+
+func _apply_local_rtc_options(rtc_options: Dictionary) -> void:
+	var member := get_current_member()
+	if member and rtc_room_enabled and rtc_options.get("local_audio_device_input_starts_muted", false):
+		member.rtc_state.is_audio_output_disabled = true
 
 
 func _init_from_details(lobby_details: EOSGLobbyDetails) -> EOS.Result:

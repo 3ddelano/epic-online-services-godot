@@ -63,7 +63,7 @@ public sealed partial class HLobbyMember : HObject
     public Variant GetAttributeValue(string key, Variant @default = default) => Native.Call("get_attribute_value", key, @default);
 
     /// <summary>
-    /// Returns true if this member is muted
+    /// Returns <c>true</c> if this member is muted: for the local member, whether it sends no audio, which is so from the start when it joined with <c>local_audio_device_input_starts_muted</c> in <see cref="HLobbies.LocalRtcOptions"/>; for another member, whether the local player muted them with <see cref="SetMutedAsync"/>
     /// </summary>
     public bool IsMuted() => Native.Call("is_muted").AsBool();
 

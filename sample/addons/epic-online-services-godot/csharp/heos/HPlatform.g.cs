@@ -124,7 +124,7 @@ public static partial class HPlatform
     public static async Task<bool> InitializeAsync(EOSG.Platform.InitializeOptions opts) => (await Heos.Await(Node, Node.Call("initialize_async", Heos.From(opts)))).AsBool();
 
     /// <summary>
-    /// Set the logging level for the EOS SDK. Returns <c>true</c> when it worked
+    /// Set the logging level for the EOS SDK. Returns <c>true</c> when it worked. A <paramref name="logCategory"/> or <paramref name="logLevel"/> that is not a value of its enum fails with <c>EOS.Result.InvalidParameters</c>, which the SDK itself doesn't check
     /// </summary>
     public static bool SetEosLogLevel(EOSG.Logging.LogCategory logCategory, EOSG.Logging.LogLevel logLevel) => Node.Call("set_eos_log_level", (long)logCategory, (long)logLevel).AsBool();
 

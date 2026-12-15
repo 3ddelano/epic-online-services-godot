@@ -47,6 +47,7 @@ var local_rtc_options: Dictionary = {
 #region Private vars 
 
 const _MEMBER_INFO_BATCH_SIZE := 128
+const _MAX_LOBBY_MEMBERS := 64
 const _LOBBY_SETTING_KEYS: Array[String] = ["max_players", "max_members", "bucket_id", "permission_level", "allow_invites", "presence_enabled", "allow_join_by_id", "rtc_room_enabled", "allow_host_migration", "rejoin_after_kick_requires_invite", "allowed_platform_ids", "attributes", "member_attributes"]
 
 var _log := HLog.logger("HLobbies")
@@ -79,8 +80,8 @@ func _ready() -> void:
 
 ## Create a new lobby and join it. Returns [HLobby] or [code]null[/code].[br]
 ## [param settings] is a [Dictionary] with any of these keys, or an [code]EOS.Lobby.CreateLobbyOptions[/code] passed to the SDK as is:[br]
-## - max_players: [int], the most members the lobby allows (default [code]4[/code]). [code]max_members[/code] is a deprecated name for it[br]
-## - bucket_id: [String], used to find the lobby with [method search_by_bucket_id_async] (default [code]"default"[/code])[br]
+## - max_players: [int], the most members the lobby allows, 1 to 64 (default [code]4[/code]). [code]max_members[/code] is a deprecated name for it[br]
+## - bucket_id: [String], used to find the lobby with [method search_by_bucket_id_async], not empty (default [code]"default"[/code])[br]
 ## - permission_level: [enum EOS.Lobby.LobbyPermissionLevel] (default [code]PublicAdvertised[/code])[br]
 ## - allow_invites: [bool] (default [code]true[/code])[br]
 ## - presence_enabled: [bool], show the lobby in the player's Epic presence (default [member presence_enabled] when the player has an Epic account, else [code]false[/code])[br]
@@ -134,6 +135,7 @@ func join_by_id_async(lobby_id: String) -> HLobby:
 
 	var lobby := HLobby.new()
 	lobby._init_from_id(lobby_id)
+	lobby._apply_local_rtc_options(opts.local_rtc_options)
 	_track(lobby)
 	HUtil._report_result(self, "HLobbies.join_by_id_async", EOS.Result.Success)
 	return lobby
@@ -193,7 +195,7 @@ func reject_invite_async(invite_id: String) -> bool:
 	if not HUtil._check_ready(self, "HLobbies.reject_invite_async"):
 		return false
 	if invite_id == "":
-		return HUtil._report_result(self, "HLobbies.reject_invite_async", EOS.Result.InvalidParameters)
+		return HUtil._report_problem(self, "HLobbies.reject_invite_async", EOS.Result.InvalidParameters, "invite_id is empty")
 	_log.debug("Rejecting lobby invite: invite_id=%s" % invite_id)
 	var opts := EOS.Lobby.RejectInviteOptions.new()
 	opts.invite_id = invite_id
@@ -240,9 +242,12 @@ func search_by_lobby_id_async(lobby_id: String) -> Array[HLobby]:
 
 
 ## Search for lobbies in a bucket, set with the [code]bucket_id[/code] setting of [method create_lobby_async].[br]
-## Returns an [Array] of [HLobby], empty if none match or the search failed
+## Returns an [Array] of [HLobby], empty if none match or the search failed. Fails with [code]EOS.Result.InvalidParameters[/code] when [param bucket_id] is empty, as no lobby has an empty bucket id
 func search_by_bucket_id_async(bucket_id: String) -> Array[HLobby]:
 	if not HUtil._check_ready(self, "HLobbies.search_by_bucket_id_async"):
+		return []
+	if bucket_id.is_empty():
+		HUtil._report_problem(self, "HLobbies.search_by_bucket_id_async", EOS.Result.InvalidParameters, "bucket_id is empty")
 		return []
 	_log.debug("Searching for lobbies by bucket id: bucket_id=%s" % bucket_id)
 	return await _search_by_attribute_async({
@@ -291,6 +296,13 @@ func _try_create_lobby_async(settings: Variant) -> Dictionary:
 	else:
 		_log.error("Failed to create lobby: settings must be a Dictionary or EOS.Lobby.CreateLobbyOptions")
 		return {result_code = EOS.Result.InvalidParameters, lobby = null}
+	var max_name := "max_players" if settings is Dictionary else "max_lobby_members"
+	if opts.max_lobby_members < 1 or opts.max_lobby_members > _MAX_LOBBY_MEMBERS:
+		_log.error("Failed to create lobby: %s must be 1 to %d, got %d" % [max_name, _MAX_LOBBY_MEMBERS, opts.max_lobby_members])
+		return {result_code = EOS.Result.InvalidParameters, lobby = null}
+	if opts.bucket_id.is_empty():
+		_log.error("Failed to create lobby: bucket_id is empty")
+		return {result_code = EOS.Result.InvalidParameters, lobby = null}
 
 	_log.debug("Creating lobby...")
 	var ret: Dictionary = await EOS.Lobby.LobbyInterface.create_lobby(opts).completed
@@ -302,6 +314,8 @@ func _try_create_lobby_async(settings: Variant) -> Dictionary:
 
 	var lobby := HLobby.new()
 	lobby._init_from_id(ret.lobby_id)
+	if opts.enable_rtc_room:
+		lobby._apply_local_rtc_options(opts.local_rtc_options)
 	if attributes.is_empty() and member_attributes.is_empty():
 		_track(lobby)
 		return {result_code = EOS.Result.Success, lobby = lobby}
@@ -467,7 +481,7 @@ func _reported_lobbies(ret: Dictionary, operation: String) -> Array[HLobby]:
 
 func _join_async(lobby: HLobby, operation: String) -> HLobby:
 	if not lobby or not lobby._lobby_details:
-		HUtil._report_result(self, operation, EOS.Result.InvalidParameters)
+		HUtil._report_problem(self, operation, EOS.Result.InvalidParameters, "lobby must be an HLobby from a search or an invite")
 		return null
 	_log.debug("Joining lobby...")
 
@@ -485,6 +499,7 @@ func _join_async(lobby: HLobby, operation: String) -> HLobby:
 
 	var new_lobby := HLobby.new()
 	new_lobby._init_from_id(ret.lobby_id)
+	new_lobby._apply_local_rtc_options(opts.local_rtc_options)
 	_track(new_lobby)
 	HUtil._report_result(self, operation, EOS.Result.Success)
 	return new_lobby

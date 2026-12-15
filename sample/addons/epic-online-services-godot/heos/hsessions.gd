@@ -33,6 +33,7 @@ var max_search_results: int = 25
 
 const _SESSION_ID_MIN_LENGTH := 16
 const _SESSION_ID_MAX_LENGTH := 64
+const _MAX_PLAYERS := 1000
 const _SESSION_SETTING_KEYS: Array[String] = ["max_players", "bucket_id", "permission_level", "allow_join_in_progress", "allow_invites", "presence_enabled", "sanctions_enabled", "allowed_platform_ids", "host_address", "session_id", "attributes"]
 
 var _log := HLog.logger("HSessions")
@@ -60,8 +61,8 @@ func _ready() -> void:
 ## Create a session and join it. Returns [HSession] or [code]null[/code].[br]
 ## [param session_name] is the local name of the session, unique among the sessions the local player is in. [method get_session] finds it by this name.[br]
 ## [param settings] is a [Dictionary] with any of these keys:[br]
-## - max_players: [int] (default [code]4[/code])[br]
-## - bucket_id: [String], used to find the session with [method search_by_bucket_id_async] (default [code]"default"[/code])[br]
+## - max_players: [int], 1 to 1000 (default [code]4[/code])[br]
+## - bucket_id: [String], used to find the session with [method search_by_bucket_id_async], not empty (default [code]"default"[/code])[br]
 ## - permission_level: [enum EOS.Sessions.OnlineSessionPermissionLevel] (default [code]PublicAdvertised[/code])[br]
 ## - allow_join_in_progress: [bool], let players join after [method HSession.start_async] (default [code]true[/code])[br]
 ## - allow_invites: [bool] (default [code]true[/code])[br]
@@ -121,9 +122,12 @@ func search_by_attribute_async(attributes: Variant) -> Array[HSession]:
 
 
 ## Search for sessions in a bucket, set with the [code]bucket_id[/code] setting of [method create_session_async].[br]
-## Returns an [Array] of [HSession], empty if none match or the search failed
+## Returns an [Array] of [HSession], empty if none match or the search failed. Fails with [code]EOS.Result.InvalidParameters[/code] when [param bucket_id] is empty, as no session has an empty bucket id
 func search_by_bucket_id_async(bucket_id: String) -> Array[HSession]:
 	if not HUtil._check_ready(self, "HSessions.search_by_bucket_id_async", HUtil._NEEDS_PLATFORM):
+		return []
+	if bucket_id.is_empty():
+		HUtil._report_problem(self, "HSessions.search_by_bucket_id_async", EOS.Result.InvalidParameters, "bucket_id is empty")
 		return []
 	return await _search_by_attribute_async({key = EOS.Sessions.SEARCH_BUCKET_ID, value = bucket_id}, "HSessions.search_by_bucket_id_async")
 
@@ -142,7 +146,8 @@ func search_by_session_id_async(session_id: String) -> Array[HSession]:
 
 
 ## Search for the public sessions a player is registered in with [method HSession.register_players_async]. Creating or joining a session doesn't register the player.[br]
-## Returns an [Array] of [HSession], empty if none match or the search failed. Fails with [code]EOS.Result.InvalidParameters[/code] when [param product_user_id] is not a product user id
+## Returns an [Array] of [HSession], empty if none match or the search failed. Fails with [code]EOS.Result.InvalidParameters[/code] when [param product_user_id] is not a product user id.[br]
+## EOS runs this search only for a logged in player: on a dedicated server, where nobody is logged in, it fails with [code]EOS.Result.InvalidParameters[/code] for any id. The other searches work there
 func search_by_product_user_id_async(product_user_id: String) -> Array[HSession]:
 	if not HUtil._check_ready(self, "HSessions.search_by_product_user_id_async", HUtil._NEEDS_PLATFORM) or not HUtil._check_product_user_ids(self, "HSessions.search_by_product_user_id_async", PackedStringArray([product_user_id])):
 		return []
@@ -152,7 +157,8 @@ func search_by_product_user_id_async(product_user_id: String) -> Array[HSession]
 	var target_opts := EOS.Sessions.SessionSearchSetTargetUserIdOptions.new()
 	target_opts.target_user_id = product_user_id
 	search.set_target_user_id(target_opts)
-	return await _search_async(search, "HSessions.search_by_product_user_id_async")
+	var hint := "" if HUtil._is_logged_in() else "EOS searches for a player's sessions only for a logged in player, so this search can't run on a dedicated server"
+	return await _search_async(search, "HSessions.search_by_product_user_id_async", hint)
 
 
 ## Query the session invites the local user has received, including ones sent before sign-in or that didn't emit [signal session_invite_received]. Joining a session with [method join_async] or [method join_by_invite_async] deletes the invites to it, and [method reject_invite_async] deletes a declined one.[br]
@@ -198,7 +204,7 @@ func reject_invite_async(invite_id: String) -> bool:
 	if not HUtil._check_ready(self, "HSessions.reject_invite_async"):
 		return false
 	if invite_id == "":
-		return HUtil._report_result(self, "HSessions.reject_invite_async", EOS.Result.InvalidParameters)
+		return HUtil._report_problem(self, "HSessions.reject_invite_async", EOS.Result.InvalidParameters, "invite_id is empty")
 	_log.debug("Rejecting session invite: invite_id=%s" % invite_id)
 	return HUtil._report_result(self, "HSessions.reject_invite_async", await _reject_invite_async(invite_id))
 
@@ -243,6 +249,13 @@ func _create_session_async(session_name: String, settings: Dictionary, operation
 	var session_id := str(settings.get("session_id", ""))
 	if session_id != "" and (session_id.length() < _SESSION_ID_MIN_LENGTH or session_id.length() > _SESSION_ID_MAX_LENGTH):
 		_log.error("Failed to create session: session_id must be %d to %d characters, got %d" % [_SESSION_ID_MIN_LENGTH, _SESSION_ID_MAX_LENGTH, session_id.length()])
+		return _failed_session(operation, EOS.Result.InvalidParameters)
+	var max_players: Variant = settings.get("max_players", 4)
+	if not max_players is int or max_players < 1 or max_players > _MAX_PLAYERS:
+		_log.error("Failed to create session: max_players must be an int from 1 to %d, got %s" % [_MAX_PLAYERS, str(max_players)])
+		return _failed_session(operation, EOS.Result.InvalidParameters)
+	if str(settings.get("bucket_id", "default")).is_empty():
+		_log.error("Failed to create session: bucket_id is empty")
 		return _failed_session(operation, EOS.Result.InvalidParameters)
 
 	var opts := EOS.Sessions.CreateSessionModificationOptions.new()
@@ -302,7 +315,7 @@ func _failed_session(operation: String, result_code: EOS.Result) -> HSession:
 
 func _join_async(session: HSession, session_name: String, presence_enabled: bool, operation: String) -> HSession:
 	if not session or not session._session_details or session_name == "":
-		HUtil._report_result(self, operation, EOS.Result.InvalidParameters)
+		HUtil._report_problem(self, operation, EOS.Result.InvalidParameters, "session_name is empty" if session and session._session_details else "session must be an HSession from a search or an invite")
 		return null
 	for joined_session: HSession in _sessions.values():
 		if joined_session.session_id == session.session_id and joined_session.is_active():
@@ -404,16 +417,19 @@ func _create_search(opts: EOS.Sessions.CreateSessionSearchOptions, operation: St
 	return ret.session_search
 
 
-func _search_async(session_search: EOSGSessionSearch, operation: String) -> Array[HSession]:
+func _search_async(session_search: EOSGSessionSearch, operation: String, invalid_parameters_hint: String = "") -> Array[HSession]:
 	var sessions: Array[HSession] = []
 	if not session_search:
-		HUtil._report_result(self, operation, EOS.Result.InvalidParameters)
+		HUtil._report_problem(self, operation, EOS.Result.InvalidParameters, "session_search is null")
 		return sessions
 	_log.debug("Searching for sessions...")
 	var ret: Dictionary = await session_search.find(EOS.Sessions.SessionSearchFindOptions.new()).completed
 	if ret.result_code == EOS.Result.NotFound:
 		_log.debug("Found no sessions")
 		HUtil._report_result(self, operation, EOS.Result.Success)
+		return sessions
+	if ret.result_code == EOS.Result.InvalidParameters and invalid_parameters_hint != "":
+		HUtil._report_problem(self, operation, ret.result_code, "result_code=InvalidParameters. %s" % invalid_parameters_hint)
 		return sessions
 	if not EOS.is_success(ret):
 		HUtil._report_result(self, operation, ret.result_code)

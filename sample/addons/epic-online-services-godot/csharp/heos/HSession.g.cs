@@ -148,12 +148,12 @@ public sealed partial class HSession : HObject
     public Variant GetAttributeValue(string key, Variant @default = default) => Native.Call("get_attribute_value", key, @default);
 
     /// <summary>
-    /// Set a session attribute, replacing any earlier value for <paramref name="key"/>.<br/> <paramref name="value"/> is a <c>bool</c>, <c>int</c>, <c>float</c> or <c>String</c>. An advertised attribute can be searched with <see cref="HSessions.SearchByAttributeAsync"/>. Call <see cref="UpdateAsync"/> to send the change.<br/> Returns <c>false</c> with <c>EOS.Result.InvalidParameters</c> in <see cref="LastResult"/> if <paramref name="key"/> is empty or <paramref name="value"/> has another type. Only the owner can change attributes: in a session the local player doesn't own it fails with <c>EOS.Result.SessionsNoPermission</c>.
+    /// Set a session attribute, replacing any earlier value for <paramref name="key"/>.<br/> <paramref name="value"/> is a <c>bool</c>, <c>int</c>, <c>float</c> or <c>String</c>. An advertised attribute can be searched with <see cref="HSessions.SearchByAttributeAsync"/>. Call <see cref="UpdateAsync"/> to send the change.<br/> Returns <c>false</c> with <c>EOS.Result.InvalidParameters</c> in <see cref="LastResult"/> if <paramref name="key"/> is empty or <paramref name="value"/> has another type. Only the owner can change attributes: in a session the local player doesn't own it fails with <c>EOS.Result.SessionsNoPermission</c>, and on a search result or a session that was left (see <see cref="IsActive"/>) with <c>EOS.Result.InvalidState</c>.
     /// </summary>
     public bool SetAttribute(string key, Variant value, EOSG.Sessions.SessionAttributeAdvertisementType advertisementType = EOSG.Sessions.SessionAttributeAdvertisementType.Advertise) => Native.Call("set_attribute", key, value, (long)advertisementType).AsBool();
 
     /// <summary>
-    /// Remove the session attribute <paramref name="key"/>. Call <see cref="UpdateAsync"/> to send the change.<br/> Returns <c>false</c> with <c>EOS.Result.InvalidParameters</c> in <see cref="LastResult"/> if <paramref name="key"/> is empty. Only the owner can change attributes: in a session the local player doesn't own it fails with <c>EOS.Result.SessionsNoPermission</c>.
+    /// Remove the session attribute <paramref name="key"/>. Call <see cref="UpdateAsync"/> to send the change.<br/> Returns <c>false</c> with <c>EOS.Result.InvalidParameters</c> in <see cref="LastResult"/> if <paramref name="key"/> is empty. Only the owner can change attributes: in a session the local player doesn't own it fails with <c>EOS.Result.SessionsNoPermission</c>, and on a search result or a session that was left (see <see cref="IsActive"/>) with <c>EOS.Result.InvalidState</c>.
     /// </summary>
     public bool RemoveAttribute(string key) => Native.Call("remove_attribute", key).AsBool();
 
@@ -173,12 +173,12 @@ public sealed partial class HSession : HObject
     public async Task<bool> EndAsync() => (await Heos.Await(Native, Native.Call("end_async"))).AsBool();
 
     /// <summary>
-    /// Register players with the session, e.g. when they connect to the game server. Registered players count towards <see cref="MaxPlayers"/>.<br/> For a player who doesn't own the session, EOS changes only the session on this device, which lets other players mirror the owner's calls: the backend, other players and searches don't see it.<br/> Returns <c>true</c> if it worked. Players sanctioned by Epic are not registered when <see cref="SanctionsEnabled"/> is <c>true</c>.
+    /// Register players with the session, e.g. when they connect to the game server. Registered players count towards <see cref="MaxPlayers"/>.<br/> For a player who doesn't own the session, EOS changes only the session on this device, which lets other players mirror the owner's calls: the backend, other players and searches don't see it.<br/> Returns <c>true</c> if it worked, also when the players were already registered. Players sanctioned by Epic are not registered when <see cref="SanctionsEnabled"/> is <c>true</c>. An empty <paramref name="productUserIds"/> fails with <c>EOS.Result.InvalidParameters</c>.
     /// </summary>
     public async Task<bool> RegisterPlayersAsync(IEnumerable<string> productUserIds) => (await Heos.Await(Native, Native.Call("register_players_async", Heos.Strings(productUserIds)))).AsBool();
 
     /// <summary>
-    /// Unregister players from the session, e.g. when they leave the game server.<br/> For a player who doesn't own the session, EOS changes only the session on this device, which lets other players mirror the owner's calls: the backend, other players and searches don't see it.<br/> Returns <c>true</c> if it worked
+    /// Unregister players from the session, e.g. when they leave the game server.<br/> For a player who doesn't own the session, EOS changes only the session on this device, which lets other players mirror the owner's calls: the backend, other players and searches don't see it.<br/> Returns <c>true</c> if it worked, also when the players were not registered. An empty <paramref name="productUserIds"/> fails with <c>EOS.Result.InvalidParameters</c>
     /// </summary>
     public async Task<bool> UnregisterPlayersAsync(IEnumerable<string> productUserIds) => (await Heos.Await(Native, Native.Call("unregister_players_async", Heos.Strings(productUserIds)))).AsBool();
 
@@ -193,7 +193,7 @@ public sealed partial class HSession : HObject
     public async Task<bool> RefreshAsync() => (await Heos.Await(Native, Native.Call("refresh_async"))).AsBool();
 
     /// <summary>
-    /// Leave the session. For the owner this destroys it, the same as <see cref="DestroyAsync"/>.<br/> Returns <c>true</c> if it worked
+    /// Leave the session. For the owner this destroys it, the same as <see cref="DestroyAsync"/>.<br/> Returns <c>true</c> if it worked. On a search result or a session that was already left (see <see cref="IsActive"/>) it fails with <c>EOS.Result.InvalidState</c>, like <see cref="HLobby.LeaveAsync"/>
     /// </summary>
     public async Task<bool> LeaveAsync() => (await Heos.Await(Native, Native.Call("leave_async"))).AsBool();
 
