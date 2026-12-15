@@ -485,7 +485,7 @@ func get_user_info_async(p_epic_account_id: String = epic_account_id) -> HUserIn
 
 C#: `HAuth.GetUserInfoAsync`
 
-Returns the user info of the Epic account `p_epic_account_id` as an [`HUserInfo`](./huserinfo.md), or `null` on failure. Needs a user logged in with an Epic account. An id that isn't an Epic account id fails with `EOS.Result.InvalidParameters`
+Returns the user info of the Epic account `p_epic_account_id` as an [`HUserInfo`](./huserinfo.md), or `null` on failure. Needs a user logged in with an Epic account. An id that isn't an Epic account id fails with `EOS.Result.InvalidParameters`. A product user id has the same form, so EOS gets it and fails with `EOS.Result.NotFound`
 
 ### get_external_account_by_type_async {#get_external_account_by_type_async}
 

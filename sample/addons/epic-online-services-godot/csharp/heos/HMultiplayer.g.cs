@@ -215,7 +215,7 @@ public static partial class HMultiplayer
     public static string GetPeerDisplayName(long peerId) => Node.Call("get_peer_display_name", peerId).AsString();
 
     /// <summary>
-    /// Returns the peer ids of the other players that emitted <see cref="PeerJoined"/>.
+    /// Returns the peer ids of the other players that emitted <see cref="PeerJoined"/>. It is still empty when <see cref="JoinAsync"/> returns: the host's <see cref="PeerJoined"/> follows a moment later.
     /// </summary>
     public static IReadOnlyList<long> GetPeerIds() => Heos.List(Node.Call("get_peer_ids"), e => e.AsInt64());
 }

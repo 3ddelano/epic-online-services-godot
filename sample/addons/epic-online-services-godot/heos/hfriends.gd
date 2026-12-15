@@ -76,7 +76,7 @@ func get_friends_async() -> Array[HUserInfo]:
 
 
 ## Sends a friend request to the user with [param epic_account_id]. Returns [code]true[/code] when EOS sent it, not when the user accepted it: [signal friends_updated] is emitted when they do.[br]
-## [param epic_account_id] is an Epic account id, like [member HUserInfo.user_id]: an id that isn't one fails with [code]EOS.Result.InvalidParameters[/code]. A product user id has the same form, so EOS gets it and fails, usually with [code]EOS.Result.NotConfigured[/code]
+## [param epic_account_id] is an Epic account id, like [member HUserInfo.user_id]: an id that isn't one fails with [code]EOS.Result.InvalidParameters[/code]. A product user id has the same form, so EOS gets it and fails with [code]EOS.Result.NotConfigured[/code]
 func send_invite_async(epic_account_id: String) -> bool:
 	var operation := "HFriends.send_invite_async"
 	if not HUtil._check_ready(self, operation, HUtil._NEEDS_EPIC_ACCOUNT) or not HUtil._check_epic_account_ids(self, operation, PackedStringArray([epic_account_id])):
@@ -88,7 +88,7 @@ func send_invite_async(epic_account_id: String) -> bool:
 
 
 ## Accepts the friend request from the user with [param epic_account_id]. Returns [code]true[/code] when it worked.[br]
-## [param epic_account_id] is an Epic account id, like [member HUserInfo.user_id]: an id that isn't one fails with [code]EOS.Result.InvalidParameters[/code]. A product user id has the same form, so EOS gets it and fails, usually with [code]EOS.Result.NotConfigured[/code]
+## [param epic_account_id] is an Epic account id, like [member HUserInfo.user_id]: an id that isn't one fails with [code]EOS.Result.InvalidParameters[/code]. A product user id has the same form, so EOS gets it and fails as for a user who sent no request, with [code]EOS.Result.FriendsNoInvitation[/code]
 func accept_invite_async(epic_account_id: String) -> bool:
 	var operation := "HFriends.accept_invite_async"
 	if not HUtil._check_ready(self, operation, HUtil._NEEDS_EPIC_ACCOUNT) or not HUtil._check_epic_account_ids(self, operation, PackedStringArray([epic_account_id])):
@@ -100,7 +100,7 @@ func accept_invite_async(epic_account_id: String) -> bool:
 
 
 ## Rejects the friend request from the user with [param epic_account_id]. Returns [code]true[/code] when it worked.[br]
-## [param epic_account_id] is an Epic account id, like [member HUserInfo.user_id]: an id that isn't one fails with [code]EOS.Result.InvalidParameters[/code]. A product user id has the same form, so EOS gets it and fails, usually with [code]EOS.Result.NotConfigured[/code]
+## [param epic_account_id] is an Epic account id, like [member HUserInfo.user_id]: an id that isn't one fails with [code]EOS.Result.InvalidParameters[/code]. A product user id has the same form, so EOS gets it and fails as for a user who sent no request, with [code]EOS.Result.FriendsNoInvitation[/code]
 func reject_invite_async(epic_account_id: String) -> bool:
 	var operation := "HFriends.reject_invite_async"
 	if not HUtil._check_ready(self, operation, HUtil._NEEDS_EPIC_ACCOUNT) or not HUtil._check_epic_account_ids(self, operation, PackedStringArray([epic_account_id])):

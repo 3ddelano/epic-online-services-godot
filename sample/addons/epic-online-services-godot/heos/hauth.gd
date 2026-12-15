@@ -317,7 +317,7 @@ func delete_device_id_async() -> bool:
 	return HUtil._report_result(self, "HAuth.delete_device_id_async", ret.result_code)
 
 
-## Returns the user info of the Epic account [param p_epic_account_id] as an [HUserInfo], or [code]null[/code] on failure. Needs a user logged in with an Epic account. An id that isn't an Epic account id fails with [code]EOS.Result.InvalidParameters[/code]
+## Returns the user info of the Epic account [param p_epic_account_id] as an [HUserInfo], or [code]null[/code] on failure. Needs a user logged in with an Epic account. An id that isn't an Epic account id fails with [code]EOS.Result.InvalidParameters[/code]. A product user id has the same form, so EOS gets it and fails with [code]EOS.Result.NotFound[/code]
 func get_user_info_async(p_epic_account_id: String = epic_account_id) -> HUserInfo:
 	if not HUtil._check_ready(self, "HAuth.get_user_info_async", HUtil._NEEDS_EPIC_ACCOUNT) or not HUtil._check_epic_account_ids(self, "HAuth.get_user_info_async", PackedStringArray([p_epic_account_id])):
 		return null

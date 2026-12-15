@@ -163,7 +163,7 @@ for member in lobby.members:
 
 - `set_attribute(key, value, visibility)` and `remove_attribute(key)` change a lobby attribute. Only the owner can: for anyone else they return `false` and `last_result` is `EOS.Result.LobbyNotOwner`. `set_current_member_attribute()` and `remove_current_member_attribute()` change the local member's. An empty key or a value of another type returns `false` with `EOS.Result.InvalidParameters`, and the log names the attribute.
 - The owner can also change `max_members`, `bucket_id`, `permission_level`, `allow_invites` and `allowed_platform_ids` on the `HLobby` and send them with `update_async()`. When another member changes them, `update_async()` fails with `EOS.Result.LobbyNotOwner` and puts them back. The other settings are read-only after the lobby is created.
-- `visibility` is `EOS.Lobby.LobbyAttributeVisibility.Public` (the default; searchable) or `Private` (only members see it).
+- `visibility` is `EOS.Lobby.LobbyAttributeVisibility.Public` (the default: every member sees the attribute, and a lobby attribute is searchable) or `Private`. EOS shows a `Private` attribute only to the player who set it: other members don't get it, searches don't find it, and a new owner doesn't get the old owner's. Use `Public` for anything another player has to read.
 - If one change fails, like a key longer than 64 characters, `update_async()` sends nothing and returns `false`, and the changes stay pending. Fix or remove the bad one and call it again.
 - `get_attribute_value(key, default)` on an `HLobby` or `HLobbyMember` reads a value, or `default` when there is none. Keys are case-insensitive: EOS sends them to other players in upper case.
 - When another member changes something, the `HLobby` reads the lobby again and emits `lobby_updated`.
@@ -187,7 +187,7 @@ if lobby.is_owner() and member and not member.is_self():
 ```
 
 - `member.kick_async()` removes the member from the lobby. Their `HLobby` emits `left` with `LeaveReason.KICKED`. When the lobby has `rejoin_after_kick_requires_invite`, they can only come back with an invite. Kicking the local member fails with `InvalidParameters` and leaves the lobby alone; use `lobby.leave_async()` to leave.
-- `member.promote_async()` makes the member the owner. Every member's `HLobby` emits `lobby_owner_changed`; `lobby.get_owner()` returns the new owner.
+- `member.promote_async()` makes the member the owner. Every member's `HLobby` emits `lobby_owner_changed`; `lobby.get_owner()` returns the new owner. `promote_async()` returns when EOS has accepted the change, which is before it reaches the lobby: for a moment after, up to a second or two, `lobby.is_owner()` is still `true` on the old owner. Wait for `lobby_owner_changed` before reading the owner.
 - When the owner leaves a lobby with `allow_host_migration`, EOS makes another member the owner, and `lobby_owner_changed` is emitted.
 
 ## Leave a lobby
@@ -259,7 +259,7 @@ A failed call returns `false`, `null` or an empty array. `last_result` on `HLobb
 - `EOS.Result.InvalidUser`: no player is logged in.
 - `EOS.Result.LobbyNotOwner`: a call only the owner can make, like `destroy_async()` or `kick_async()`.
 - `EOS.Result.NotFound`: the player is not in the lobby, for example a search result they haven't joined. Owner-only calls on it fail with `LobbyNotOwner` first.
-- `EOS.Result.InvalidState`: the `HLobby` emitted `left`, so `is_active()` is `false`.
+- `EOS.Result.InvalidState`: the `HLobby` emitted `left`, so `is_active()` is `false`. `rtc_send_data()` and `rtc_send_data_raw()` fail with `EOS.Result.NotFound` then, as the voice room is gone.
 - `EOS.Result.LobbyLobbyAlreadyExists` or `EOS.Result.LobbyTooManyPlayers` when joining.
 
 ## Reference

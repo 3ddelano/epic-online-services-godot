@@ -260,7 +260,7 @@ func get_peer_display_name(peer_id: int) -> String:
 	return member.display_name if member else ""
 
 
-## Returns the peer ids of the other players that emitted [signal peer_joined].
+## Returns the peer ids of the other players that emitted [signal peer_joined]. It is still empty when [method join_async] returns: the host's [signal peer_joined] follows a moment later.
 func get_peer_ids() -> Array[int]:
 	var ret: Array[int] = []
 	for peer_id: int in _peers:

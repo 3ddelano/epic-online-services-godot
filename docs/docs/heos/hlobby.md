@@ -339,7 +339,7 @@ func is_active() -> bool
 
 C#: `HLobby.IsActive`
 
-Returns `true` if the local player is in this lobby: it was created or joined and not left. `false` for a search result the local player is not a member of, and after [`left`](#left)
+Returns `true` if the local player is in this lobby: it was created or joined and not left. `false` for a search result the local player is not a member of, and after [`left`](#left). After [`left`](#left), calls on the lobby fail with `EOS.Result.InvalidState`, except [`rtc_send_data()`](#rtc_send_data) and [`rtc_send_data_raw()`](#rtc_send_data_raw), which fail with `EOS.Result.NotFound`
 
 ### is_owner {#is_owner}
 

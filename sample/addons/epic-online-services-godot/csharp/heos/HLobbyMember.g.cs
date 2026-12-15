@@ -93,7 +93,7 @@ public sealed partial class HLobbyMember : HObject
     public async Task<bool> KickAsync() => (await Heos.Await(Native, Native.Call("kick_async"))).AsBool();
 
     /// <summary>
-    /// Make this member the lobby owner. Only the lobby owner can promote a member. Returns <c>true</c> when it worked
+    /// Make this member the lobby owner. Only the lobby owner can promote a member. Returns <c>true</c> when it worked.<br/> It returns when EOS has accepted the change, a moment before the lobby has it: <see cref="IsOwner"/> and <see cref="HLobby.IsOwner"/> change when <see cref="HLobby.LobbyOwnerChanged"/> is emitted
     /// </summary>
     public async Task<bool> PromoteAsync() => (await Heos.Await(Native, Native.Call("promote_async"))).AsBool();
 

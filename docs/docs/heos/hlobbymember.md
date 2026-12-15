@@ -214,7 +214,7 @@ func promote_async() -> bool
 
 C#: `HLobbyMember.PromoteAsync`
 
-Make this member the lobby owner. Only the lobby owner can promote a member. Returns `true` when it worked
+Make this member the lobby owner. Only the lobby owner can promote a member. Returns `true` when it worked.<br /> It returns when EOS has accepted the change, a moment before the lobby has it: [`is_owner()`](#is_owner) and [`HLobby.is_owner()`](./hlobby.md#is_owner) change when [`HLobby.lobby_owner_changed`](./hlobby.md#lobby_owner_changed) is emitted
 
 ### is_self {#is_self}
 
