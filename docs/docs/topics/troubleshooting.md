@@ -74,7 +74,7 @@ The plugin's library (`libeosg`) needs the EOS SDK library next to it, and an ex
 
 ## The first login fails with `AuthWrongClient`
 
-`HPlatform.setup_eos_async()` doesn't check the client secret with Epic, so a wrong one (a typo, or the secret of another client) passes the setup: it returns `true` and `HPlatform.is_ready()` is `true`. The first login then fails with `EOS.Result.AuthWrongClient`, whichever login it is. Copy the client id and the client secret again from **Product Settings > Clients** in the Developer Portal; see [Initialization](./initialization.md).
+`HPlatform.setup_eos_async()` doesn't check the client secret with Epic, so a wrong one (a typo, or the secret of another client) passes the setup: it returns `true` and `HPlatform.is_ready()` is `true`. The first login then fails with `EOS.Result.AuthWrongClient`. Copy the client id and the client secret again from **Product Settings > Clients** in the Developer Portal; see [Initialization](./initialization.md).
 
 ## Two copies of the game are the same player
 
@@ -93,7 +93,7 @@ The anonymous login and the Epic Game Services features don't need the overlay. 
 
 On Linux, the SDK opens the Epic sign-in page with `xdg-open`. It starts it in a copy of the game's process, so when `xdg-open` is missing (a minimal install, a container, a server without a desktop), that copy exits through Godot's shutdown and the game's log gets 20 to 30 lines like `ERROR: BUG: Unreferenced static string to 0: ...`, `RID allocations ... were leaked at exit` and `Pages in use exist at exit in PagedAllocator`. Now and then the copy prints a crash backtrace instead. Either way the lines come from the copy, not from the game, which keeps running. The browser never opens, and the login waits until it is cancelled.
 
-- Install `xdg-utils` (`sudo apt install xdg-utils` on Debian and Ubuntu), and make sure `/usr/bin/xdg-open https://dev.epicgames.com` opens a browser. The SDK starts `/usr/bin/xdg-open` by that full path and doesn't look in `PATH`, so an `xdg-open` somewhere else, such as `/usr/local/bin` or a Flatpak or Snap wrapper, passes a check with plain `xdg-open` while the login still fails.
+- Install `xdg-utils` (`sudo apt install xdg-utils` on Debian and Ubuntu), and make sure `/usr/bin/xdg-open https://dev.epicgames.com` opens a browser. The SDK starts `/usr/bin/xdg-open` by that full path and doesn't look in `PATH`, so an `xdg-open` somewhere else, such as `/usr/local/bin`, passes a check with plain `xdg-open` while the login still fails.
 - Cancel the waiting login with `HAuth.cancel_login_async()`; see [Cancel an Account Portal login](./authentication.md#cancel-an-account-portal-login).
 - To log in without a browser, use the [Dev Auth Tool](./authentication.md#test-with-two-players) while developing, or the anonymous login.
 

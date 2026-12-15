@@ -259,7 +259,7 @@ A failed call returns `false`, `null` or an empty array. `last_result` on `HLobb
 - `EOS.Result.InvalidUser`: no player is logged in.
 - `EOS.Result.LobbyNotOwner`: a call only the owner can make, like `destroy_async()` or `kick_async()`.
 - `EOS.Result.NotFound`: the player is not in the lobby, for example a search result they haven't joined. Owner-only calls on it fail with `LobbyNotOwner` first.
-- `EOS.Result.InvalidState`: the `HLobby` emitted `left`, so `is_active()` is `false`. `rtc_send_data()` and `rtc_send_data_raw()` fail with `EOS.Result.NotFound` then, as the voice room is gone.
+- `EOS.Result.InvalidState`: the `HLobby` emitted `left`, so `is_active()` is `false`. `rtc_send_data()` and `rtc_send_data_raw()` fail with `EOS.Result.NotFound` then.
 - `EOS.Result.LobbyLobbyAlreadyExists` or `EOS.Result.LobbyTooManyPlayers` when joining.
 
 ## Reference
