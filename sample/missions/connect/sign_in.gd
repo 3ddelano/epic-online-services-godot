@@ -150,9 +150,10 @@ func _on_logged_in_auth() -> void:
 func _on_logged_in() -> void:
 	step("sign_in").repeatable = false
 	done("sign_in", "Signed in to Epic Account Services and Game Services." if HAuth.has_epic_account() else "Signed in with a device ID, so Auth was skipped.")
-	if is_step_done("sign_out"):
-		step("sign_out").set_state(StepRow.State.TODO)
-		page.update_flow()
+	for id in ["connect", "sign_out"]:
+		if is_step_done(id):
+			step(id).set_state(StepRow.State.TODO)
+	page.update_flow()
 
 
 func _cancel_sign_in() -> void:

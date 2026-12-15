@@ -133,6 +133,7 @@ func set_state(new_state: State, text := "") -> void:
 	match state:
 		State.WAITING:
 			_wait_label.text = text
+			_detail.text = ""
 		State.DONE, State.FAILED, State.SKIPPED:
 			_detail.text = text
 		_:
