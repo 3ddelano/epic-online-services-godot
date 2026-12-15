@@ -150,7 +150,7 @@ public sealed partial class HLobby : HObject
     public GArray AllowedPlatformIds { get => Native.Get("allowed_platform_ids").AsGodotArray(); set => Native.Set("allowed_platform_ids", value); }
 
     /// <summary>
-    /// Returns <c>true</c> if the local player is in this lobby: it was created or joined and not left. <c>false</c> for a search result the local player is not a member of, and after <see cref="Left"/>
+    /// Returns <c>true</c> if the local player is in this lobby: it was created or joined and not left. <c>false</c> for a search result the local player is not a member of, and after <see cref="Left"/>. After <see cref="Left"/>, calls on the lobby fail with <c>EOS.Result.InvalidState</c>, except <see cref="RtcSendData"/> and <see cref="RtcSendDataRaw"/>, which fail with <c>EOS.Result.NotFound</c>
     /// </summary>
     public bool IsActive() => Native.Call("is_active").AsBool();
 

@@ -83,7 +83,7 @@ public sealed partial class HSession : HObject
     public long MaxPlayers { get => Native.Get("max_players").AsInt64(); set => Native.Set("max_players", value); }
 
     /// <summary>
-    /// Read-only. The number of free player slots
+    /// Read-only. The number of free player slots: <see cref="MaxPlayers"/> minus the registered players. EOS doesn't count joins, so a player can join a session with no open slots; <see cref="RegisterPlayersAsync"/> is what fails then
     /// </summary>
     public long OpenSlots => Native.Get("open_slots").AsInt64();
 
@@ -93,7 +93,7 @@ public sealed partial class HSession : HObject
     public EOSG.Sessions.OnlineSessionPermissionLevel PermissionLevel { get => (EOSG.Sessions.OnlineSessionPermissionLevel)Native.Get("permission_level").AsInt64(); set => Native.Set("permission_level", (long)value); }
 
     /// <summary>
-    /// Whether players can join after <see cref="StartAsync"/>
+    /// Whether players can join after <see cref="StartAsync"/>. When <c>false</c>, a started session is left out of bucket and attribute searches, and only players registered before it started can join it
     /// </summary>
     public bool AllowJoinInProgress { get => Native.Get("allow_join_in_progress").AsBool(); set => Native.Set("allow_join_in_progress", value); }
 
@@ -173,7 +173,7 @@ public sealed partial class HSession : HObject
     public async Task<bool> EndAsync() => (await Heos.Await(Native, Native.Call("end_async"))).AsBool();
 
     /// <summary>
-    /// Register players with the session, e.g. when they connect to the game server. Registered players count towards <see cref="MaxPlayers"/>.<br/> For a player who doesn't own the session, EOS changes only the session on this device, which lets other players mirror the owner's calls: the backend, other players and searches don't see it.<br/> Returns <c>true</c> if it worked, also when the players were already registered. Players sanctioned by Epic are not registered when <see cref="SanctionsEnabled"/> is <c>true</c>. An empty <paramref name="productUserIds"/> fails with <c>EOS.Result.InvalidParameters</c>.
+    /// Register players with the session, e.g. when they connect to the game server. Registered players count towards <see cref="MaxPlayers"/>.<br/> For a player who doesn't own the session, EOS changes only the session on this device, which lets other players mirror the owner's calls: the backend, other players and searches don't see it.<br/> Returns <c>true</c> if it worked, also when the players were already registered. Players sanctioned by Epic are not registered when <see cref="SanctionsEnabled"/> is <c>true</c>. An empty <paramref name="productUserIds"/> fails with <c>EOS.Result.InvalidParameters</c>. It fails with <c>EOS.Result.SessionsTooManyPlayers</c> when the session is full, and with <c>EOS.Result.SessionsSessionInProgress</c> after <see cref="StartAsync"/> when <see cref="AllowJoinInProgress"/> is <c>false</c>.
     /// </summary>
     public async Task<bool> RegisterPlayersAsync(IEnumerable<string> productUserIds) => (await Heos.Await(Native, Native.Call("register_players_async", Heos.Strings(productUserIds)))).AsBool();
 
@@ -183,7 +183,7 @@ public sealed partial class HSession : HObject
     public async Task<bool> UnregisterPlayersAsync(IEnumerable<string> productUserIds) => (await Heos.Await(Native, Native.Call("unregister_players_async", Heos.Strings(productUserIds)))).AsBool();
 
     /// <summary>
-    /// Invite another player to this session. The session must allow invites (see <see cref="AllowInvites"/>).<br/> Their game gets <see cref="HSessions.SessionInviteReceived"/> and joins with <see cref="HSessions.JoinByInviteAsync"/>.<br/> Returns <c>true</c> if EOS sent the invite. An id that is not a product user id fails with <c>EOS.Result.InvalidParameters</c>; EOS doesn't tell whether a well-formed id belongs to a player
+    /// Invite another player to this session. The session must allow invites (see <see cref="AllowInvites"/>).<br/> Their game gets <see cref="HSessions.SessionInviteReceived"/> and joins with <see cref="HSessions.JoinByInviteAsync"/>.<br/> Returns <c>true</c> if EOS sent the invite. An id that is not a product user id fails with <c>EOS.Result.InvalidParameters</c>; EOS doesn't tell whether a well-formed id belongs to a player. A player who is registered in this session can't be invited: it fails with <c>EOS.Result.SessionsInviteFailed</c>
     /// </summary>
     public async Task<bool> InviteAsync(string productUserId) => (await Heos.Await(Native, Native.Call("invite_async", productUserId))).AsBool();
 

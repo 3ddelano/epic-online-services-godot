@@ -64,7 +64,8 @@ func save_bytes_async(file_name: String, bytes: PackedByteArray) -> bool:
 ## Loads a value saved with [method save_async] from the local player's cloud file [param file_name].[br]
 ## Returns [code]null[/code] on failure: [member last_result] is [code]EOS.Result.NotFound[/code] when the file does not exist and [code]EOS.Result.PlayerDataStorageDataInvalid[/code] when it does not hold a value saved with [method save_async]. A saved [code]null[/code] also returns [code]null[/code], with [member last_result] [code]EOS.Result.Success[/code].[br]
 ## A missing file is expected (the first time a game runs), so it does not emit [signal HPlatform.operation_failed] and is not logged as an error.[br]
-## Objects are never decoded.
+## Objects are never decoded.[br]
+## A second call for the same file while the first is still running fails with [code]EOS.Result.AlreadyPending[/code].
 func load_async(file_name: String) -> Variant:
 	var operation := "HStorage.load_async"
 	if not _is_configured(operation):

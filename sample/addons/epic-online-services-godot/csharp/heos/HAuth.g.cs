@@ -248,7 +248,7 @@ public static partial class HAuth
     public static async Task<bool> DeleteDeviceIdAsync() => (await Heos.Await(Node, Node.Call("delete_device_id_async"))).AsBool();
 
     /// <summary>
-    /// Returns the user info of the Epic account <paramref name="epicAccountId"/> as an <see cref="HUserInfo"/>, or <c>null</c> on failure. Needs a user logged in with an Epic account. An id that isn't an Epic account id fails with <c>EOS.Result.InvalidParameters</c>
+    /// Returns the user info of the Epic account <paramref name="epicAccountId"/> as an <see cref="HUserInfo"/>, or <c>null</c> on failure. Needs a user logged in with an Epic account. An id that isn't an Epic account id fails with <c>EOS.Result.InvalidParameters</c>. A product user id has the same form, so EOS gets it and fails with <c>EOS.Result.NotFound</c>
     /// </summary>
     public static async Task<HUserInfo?> GetUserInfoAsync(string? epicAccountId = null) => Heos.Object(await Heos.Await(Node, Heos.Call(Node, "get_user_info_async", epicAccountId is { } epicAccountIdValue ? (Variant?)epicAccountIdValue : null)), o => new HUserInfo(o));
 

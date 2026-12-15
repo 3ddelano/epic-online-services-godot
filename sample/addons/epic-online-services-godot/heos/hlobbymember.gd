@@ -197,7 +197,8 @@ func kick_async() -> bool:
 	return HUtil._report_result(self, operation, EOS.Result.Success)
 
 
-## Make this member the lobby owner. Only the lobby owner can promote a member. Returns [code]true[/code] when it worked
+## Make this member the lobby owner. Only the lobby owner can promote a member. Returns [code]true[/code] when it worked.[br]
+## It returns when EOS has accepted the change, a moment before the lobby has it: [method is_owner] and [method HLobby.is_owner] change when [signal HLobby.lobby_owner_changed] is emitted
 func promote_async() -> bool:
 	var operation := "HLobbyMember.promote_async"
 	if not HUtil._check_ready(self, operation):

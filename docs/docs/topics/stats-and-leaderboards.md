@@ -10,11 +10,15 @@ The `HStats` autoload ingests the local player's stats and reads any player's st
 func end_match(kills: int, won: bool) -> void:
 	if not await HStats.ingest_async({"kills": kills, "wins": 1 if won else 0}):
 		print("Could not save stats: ", EOS.result_str(HStats.last_result))
-		return
+
+
+func show_stats() -> void:
 	var stats := await HStats.get_stats_async()
 	for stat in stats:
 		print(stat.name, " = ", stat.value)
 ```
+
+`end_match()` only ingests: a read right after an ingest can still return the values from before it (see [Read stats](#read-stats)), so the game shows the stats later, for example on a profile screen.
 
 ## Ingest stats
 
@@ -35,6 +39,7 @@ if their_wins:
 - `get_stat_async(stat_name, product_user_id)` returns one stat as an `HStat`, or `null`. When the player has no value for it yet, `last_result` is `EOS.Result.NotFound` and `HPlatform.operation_failed` is not emitted.
 - A stat the player has no value for yet is left out of `get_stats_async`. A name in `stat_names` that is not a stat of the game makes the call fail with `EOS.Result.NotFound`, and the log names it.
 - EOS doesn't check stat names on ingest: `ingest_stat_async()` with a misspelled name succeeds and changes nothing. Use the names under **Stats** in the Developer Portal.
+- A read right after `ingest_async()` returns can still give the old value: EOS applies an ingest a moment after it accepts it. In our tests the new value was there within about a second, but not always at once. To show the new value right away, work it out in the game from the value it already has, or read again after a second.
 - Reading another player's stats depends on the client policy in the Developer Portal.
 
 ## Leaderboards

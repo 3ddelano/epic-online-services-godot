@@ -137,7 +137,7 @@ func _to_string() -> String:
 
 #region Public methods
 
-## Returns [code]true[/code] if the local player is in this lobby: it was created or joined and not left. [code]false[/code] for a search result the local player is not a member of, and after [signal left]
+## Returns [code]true[/code] if the local player is in this lobby: it was created or joined and not left. [code]false[/code] for a search result the local player is not a member of, and after [signal left]. After [signal left], calls on the lobby fail with [code]EOS.Result.InvalidState[/code], except [method rtc_send_data] and [method rtc_send_data_raw], which fail with [code]EOS.Result.NotFound[/code]
 func is_active() -> bool:
 	return lobby_id != "" and get_current_member() != null
 

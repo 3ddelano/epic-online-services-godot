@@ -185,7 +185,7 @@ var open_slots: int = 0
 
 C#: `HSession.OpenSlots`
 
-Read-only. The number of free player slots
+Read-only. The number of free player slots: [`max_players`](#max_players) minus the registered players. EOS doesn't count joins, so a player can join a session with no open slots; [`register_players_async()`](#register_players_async) is what fails then
 
 ### permission_level {#permission_level}
 
@@ -205,7 +205,7 @@ var allow_join_in_progress: bool = true
 
 C#: `HSession.AllowJoinInProgress`
 
-Whether players can join after [`start_async()`](#start_async)
+Whether players can join after [`start_async()`](#start_async). When `false`, a started session is left out of bucket and attribute searches, and only players registered before it started can join it
 
 ### allow_invites {#allow_invites}
 
@@ -367,7 +367,7 @@ func register_players_async(product_user_ids: PackedStringArray) -> bool
 
 C#: `HSession.RegisterPlayersAsync`
 
-Register players with the session, e.g. when they connect to the game server. Registered players count towards [`max_players`](#max_players).<br /> For a player who doesn't own the session, EOS changes only the session on this device, which lets other players mirror the owner's calls: the backend, other players and searches don't see it.<br /> Returns `true` if it worked, also when the players were already registered. Players sanctioned by Epic are not registered when [`sanctions_enabled`](#sanctions_enabled) is `true`. An empty `product_user_ids` fails with `EOS.Result.InvalidParameters`.
+Register players with the session, e.g. when they connect to the game server. Registered players count towards [`max_players`](#max_players).<br /> For a player who doesn't own the session, EOS changes only the session on this device, which lets other players mirror the owner's calls: the backend, other players and searches don't see it.<br /> Returns `true` if it worked, also when the players were already registered. Players sanctioned by Epic are not registered when [`sanctions_enabled`](#sanctions_enabled) is `true`. An empty `product_user_ids` fails with `EOS.Result.InvalidParameters`. It fails with `EOS.Result.SessionsTooManyPlayers` when the session is full, and with `EOS.Result.SessionsSessionInProgress` after [`start_async()`](#start_async) when [`allow_join_in_progress`](#allow_join_in_progress) is `false`.
 
 ### unregister_players_async {#unregister_players_async}
 
@@ -387,7 +387,7 @@ func invite_async(product_user_id: String) -> bool
 
 C#: `HSession.InviteAsync`
 
-Invite another player to this session. The session must allow invites (see [`allow_invites`](#allow_invites)).<br /> Their game gets [`HSessions.session_invite_received`](./hsessions.md#session_invite_received) and joins with [`HSessions.join_by_invite_async()`](./hsessions.md#join_by_invite_async).<br /> Returns `true` if EOS sent the invite. An id that is not a product user id fails with `EOS.Result.InvalidParameters`; EOS doesn't tell whether a well-formed id belongs to a player
+Invite another player to this session. The session must allow invites (see [`allow_invites`](#allow_invites)).<br /> Their game gets [`HSessions.session_invite_received`](./hsessions.md#session_invite_received) and joins with [`HSessions.join_by_invite_async()`](./hsessions.md#join_by_invite_async).<br /> Returns `true` if EOS sent the invite. An id that is not a product user id fails with `EOS.Result.InvalidParameters`; EOS doesn't tell whether a well-formed id belongs to a player. A player who is registered in this session can't be invited: it fails with `EOS.Result.SessionsInviteFailed`
 
 ### refresh_async {#refresh_async}
 

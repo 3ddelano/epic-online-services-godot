@@ -423,4 +423,4 @@ func get_peer_ids() -> Array[int]
 
 C#: `HMultiplayer.GetPeerIds`
 
-Returns the peer ids of the other players that emitted [`peer_joined`](#peer_joined).
+Returns the peer ids of the other players that emitted [`peer_joined`](#peer_joined). It is still empty when [`join_async()`](#join_async) returns: the host's [`peer_joined`](#peer_joined) follows a moment later.
