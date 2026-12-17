@@ -13,6 +13,8 @@ func player() -> void:
 	var friend_id: String = await receive_text("friend_id")
 	if friend_id == "":
 		return
+	if not await given_friends_with(friend_id):
+		return
 	given("the player can read its own presence")
 	var before: HPresenceInfo = await HPresence.get_presence_async(HAuth.epic_account_id)
 	if not done(before != null, HPresence):
@@ -71,6 +73,8 @@ func friend() -> void:
 	publish("friend_id", HAuth.epic_account_id)
 	var player_id: String = await receive_text("player_id")
 	if player_id == "":
+		return
+	if not await given_friends_with(player_id):
 		return
 
 	given("the player set its status, text and a data record")

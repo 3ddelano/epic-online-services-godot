@@ -20,6 +20,8 @@ func _play(other: String) -> void:
 	if not account is Dictionary:
 		return
 	var other_id: String = account.id
+	if not await given_friends_with(other_id):
+		return
 	var other_name: String = account.name
 	leaves_private(other_name)
 	var changes := {"count": 0}

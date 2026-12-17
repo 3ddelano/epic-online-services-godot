@@ -4,6 +4,7 @@ const DEVICE: String = "device"
 const FRESH: String = "fresh"
 const EPIC: String = "epic"
 const NEEDS_PORTAL_SETUP: String = "needs_portal_setup"
+const NEEDS_FRIENDS: String = "needs_friends"
 const PASSED: String = "passed"
 const FAILED: String = "failed"
 const TIMED_OUT: String = "timeout"
@@ -163,6 +164,17 @@ func skip(category: String, reason: String) -> void:
 		_skip = {"category": category, "reason": reason}
 	print("E2E skip %s: %s" % [category, reason])
 
+
+func given_friends_with(epic_account_id: String) -> bool:
+	for attempt: int in 4:
+		if attempt > 0:
+			await get_tree().create_timer(3.0).timeout
+		var friends: Array[HUserInfo] = await HFriends.get_friends_async()
+		for friend: HUserInfo in friends:
+			if friend.user_id == epic_account_id:
+				return true
+	skip(NEEDS_FRIENDS, "the two Epic accounts this scenario got are not friends with each other; pass two that are with --accounts")
+	return false
 
 func cleanup(text: String, action: Callable) -> void:
 	_cleanups.append({"text": text, "action": action})
