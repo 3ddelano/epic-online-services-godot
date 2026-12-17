@@ -44,7 +44,7 @@ Status: Accepted
 - `passed`.
 - `failed`: a check was wrong, a player's log has an engine or script error that `EXPECTED_ERRORS` does not match, or a player ended without a result.
 - `timed out`: a `then_eventually` ran out, the scenario hit its `TIMEOUT`, or a call checked with `then_done` or `done` failed with `TooManyRequests`, `TimedOut`, `UnrecognizedResponse` (what the SDK returns when Epic throttles device id calls), `ServiceFailure` or `NoConnection`. Search indexes lag a few seconds and stats can read stale, so waits poll with a limit, and a run that only timed out exits with 3 instead of 1.
-- `skipped`, with one of: needs Epic accounts, Dev Auth down, needs portal setup, needs another platform.
+- `skipped`, with one of: needs Epic accounts, Dev Auth down, needs portal setup, needs another platform, needs two Epic accounts that are friends (`given_friends_with()` checks it, so a run given accounts that are not friends skips those scenarios instead of failing them).
 - `manual`.
 
 A failure wins over a timeout, which wins over a skip.

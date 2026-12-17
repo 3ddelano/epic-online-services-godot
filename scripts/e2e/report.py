@@ -9,6 +9,7 @@ SKIP_LABELS = {
     "dev_auth_down": "Dev Auth down",
     "needs_portal_setup": "needs portal setup",
     "needs_platform": "needs another platform",
+    "needs_friends": "needs two Epic accounts that are friends",
 }
 PLAYER_LABELS = {"device": "Device ID", "fresh": "new Device ID", "epic": "Epic account"}
 ERROR_LINE = re.compile(r"^(ERROR|SCRIPT ERROR|USER ERROR|USER SCRIPT ERROR): ")
