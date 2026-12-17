@@ -334,6 +334,19 @@ class ReportTest(unittest.TestCase):
     def test_only_stopped_steps_is_a_failure(self):
         self.assertEqual(self.evaluate([player(steps=[step("stopped")])])["status"], "failed")
 
+    def test_a_known_issue_that_still_shows_is_listed(self):
+        known = step(text="the call fails with InvalidState (known issue #707: this is what should happen, and does not yet)")
+        known["issue"] = 707
+        result = self.evaluate([player(steps=[step(), known])])
+        self.assertEqual(result["status"], "passed")
+        run = {"id": "e2e-1a2b3c", "started": "", "duration_s": 1.0, "godot_version": "4.7", "platform": "linux", "jobs": 1, "epic_accounts": 0, "dev_auth": "up", "filters": []}
+        built = report.build(run, [result], catalog.coverage([self.scenario], [], []), self.masker)
+        self.assertEqual(built["known_issues"], ["lobbies/meet: owner: " + known["text"]])
+        self.assertIn("known_issues[1]:", "\n".join(report.summary_lines(built, {"html": "a", "json": "b"})))
+        self.assertIn("Known issues that still show", report.render_html(built))
+        fixed = dict(known, status="failed")
+        self.assertEqual(report.build(run, [self.evaluate([player(steps=[fixed])])], catalog.coverage([self.scenario], [], []), self.masker)["known_issues"], [])
+
     def canned(self):
         failed = step("failed", text=f"the lobby {HEX_ID} has three slots", expected="3", actual="2", detail="Cool Player saw prod-secret-1")
         results = [

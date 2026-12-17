@@ -161,6 +161,8 @@ def build(run, results, coverage, masker, new_pooled_players=0):
         for cleanup in result["cleanups"]:
             if not cleanup.get("ok"):
                 cleanup_failures.append(f"{result['id']}: {cleanup.get('player', '')}: {cleanup.get('text', '')} {cleanup.get('detail', '')}".strip())
+    known_issues = [f"{result['id']}: {step.get('player', '')}: {step.get('text', '')}"
+                    for result in results for step in result["steps"] if step.get("issue") and step.get("status") == "passed"]
     features = {}
     for result in results:
         features.setdefault(result["feature"], []).append({key: value for key, value in result.items() if key not in ("private", "leaves")})
@@ -171,6 +173,7 @@ def build(run, results, coverage, masker, new_pooled_players=0):
         "coverage": coverage,
         "leaves_at_epic": [{"text": text, "count": count} for text, count in sorted(leftovers.items())],
         "cleanup_failures": cleanup_failures,
+        "known_issues": known_issues,
     }
     return masker.mask_value(report)
 
@@ -218,6 +221,8 @@ def summary_lines(report, paths):
     lines.append(f"coverage: {coverage['heos_covered']} of {coverage['heos_total']} public H* methods, {len(coverage['low_level'])} EOS interface methods, {len(coverage['manual_only'])} only on the manual list")
     if report["cleanup_failures"]:
         lines += toon_list("cleanup_failed", report["cleanup_failures"])
+    if report.get("known_issues"):
+        lines += toon_list("known_issues", report["known_issues"])
     lines += toon_list("leaves_at_epic", [f"{item['count']} x {item['text']}" for item in report["leaves_at_epic"]])
     lines.append(f"report: {paths['html']}")
     lines.append(f"json: {paths['json']}")
@@ -314,6 +319,8 @@ def render_html(report):
         text = ", ".join(f"{count} {STATUS_LABELS[status]}" for status, count in counts.items() if count)
         out.append(f"<h2>{e(feature['name'].replace('_', ' ').capitalize())} <span class=\"muted\">({e(text)})</span></h2>")
         out += [render_scenario(scenario) for scenario in feature["scenarios"]]
+    if report.get("known_issues"):
+        out.append("<h2>Known issues that still show</h2><ul>" + "".join(f"<li>{e(text)}</li>" for text in report["known_issues"]) + "</ul>")
     out.append("<h2>What this run leaves at Epic</h2>")
     if report["leaves_at_epic"]:
         out.append("<ul>" + "".join(f"<li>{item['count']} × {e(item['text'])}</li>" for item in report["leaves_at_epic"]) + "</ul>")
