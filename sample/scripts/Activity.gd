@@ -35,7 +35,7 @@ var _poll_timer := 0.0
 
 func _ready() -> void:
 	if PlayerLink.file_link:
-		DirAccess.make_dir_recursive_absolute(DIR)
+		DirAccess.make_dir_recursive_absolute(PlayerLink.shared_dir(DIR))
 		_own_file = FileAccess.open(_path_for(PlayerLink.slot), FileAccess.WRITE)
 	PlayerLink.slot_changed.connect(_on_slot_changed)
 	for s in IEOS.get_signal_list():
@@ -181,7 +181,7 @@ func _on_slot_changed() -> void:
 
 
 func _path_for(slot: int) -> String:
-	return "%s/activity_%d.jsonl" % [DIR, slot]
+	return "%s/activity_%d.jsonl" % [PlayerLink.shared_dir(DIR), slot]
 
 
 func _on_players_changed() -> void:

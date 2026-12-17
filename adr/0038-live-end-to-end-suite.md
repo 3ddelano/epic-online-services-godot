@@ -36,7 +36,7 @@ Status: Accepted
 ### Epic accounts
 
 - Epic accounts come from the Dev Auth Tool on `localhost:4545` (`scripts/devauth` on Linux). Their credential names are given with `--accounts a,b` or `EOSG_E2E_ACCOUNTS`. The runner never picks credentials on its own: the port can be probed, but the real Dev Auth Tool cannot list its credentials, and a machine can hold accounts that another session is using.
-- An account is leased to one scenario at a time, so it is never logged in by two processes of a run. A lock file per account in the system's temporary directory (`eosg-e2e-leases/`) keeps two runs on one machine from using the same account; an account another live run holds is left out.
+- An account is leased to one scenario at a time, so it is never logged in by two processes of a run. A scenario whose accounts are in use does not hold one of the `--jobs` workers: the worker takes the next scenario that can start, so the scenarios without an Epic account run beside the ones that queue for the two accounts. A lock file per account in the system's temporary directory (`eosg-e2e-leases/`) keeps two runs on one machine from using the same account; an account another live run holds is left out.
 - A scenario that needs more Epic accounts than the run has, or any when nothing listens on the port, is skipped with that reason. Scenarios without an `"epic"` player run with no account.
 
 ### Statuses
@@ -83,4 +83,4 @@ A failure wins over a timeout, which wins over a skip.
 - A dedicated server is a player with `SIGN_IN` off that sets `HPlatform.is_server` and uses the `SERVER_CLIENT_ID` and `SERVER_CLIENT_SECRET` of `sample/.env`; it never signs in.
 - `auth/cancel_portal_login` starts a real Account Portal login. It runs on Linux only, where it first removes the desktop session from its own environment and sets `BROWSER=true`, so `xdg-open` cannot open a browser window. On Windows and macOS the SDK would open the player's browser on every run.
 - Reusable device players keep what earlier runs gave them: a `SUM` stat grows with every run, so an achievement with a threshold on it unlocks at some point. Scenarios with device players accept both states and put unlocks they need on `"fresh"` players.
-- Later scenarios (the rest of the API, scripted walks of the sample's missions) fit the same runner: a mission walk is a scenario whose player script loads `Main.tscn` and drives it.
+- Scripted walks of the sample's missions fit the same runner: a walk is a scenario whose player loads `Main.tscn` and drives it (`adr/0039-mission-walks-in-the-end-to-end-suite.md`).

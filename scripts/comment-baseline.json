@@ -1,7 +1,4 @@
 {
-  ".agents/skills/verify-eosg/harness/verify_tree.gd": [
-    "# Internal children are engine-owned (scrollbars, popup menus); only descend into visible popups."
-  ],
   "SConstruct": [
     "# Expose the godot-cpp API version to the C++ sources, so they can stay",
     "# Google Play requires 16 KB page-size support (default since NDK r28; explicit for safety)",

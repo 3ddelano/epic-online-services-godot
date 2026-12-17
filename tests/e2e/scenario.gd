@@ -435,6 +435,7 @@ func _finish() -> void:
 	_close_open()
 	if _ended_early():
 		publish(STOP_KEY, role)
+	await _before_cleanup()
 	while not _cleanups.is_empty():
 		var entry: Dictionary = _cleanups.pop_back()
 		await _run_cleanup(entry)
@@ -443,6 +444,14 @@ func _finish() -> void:
 		EOS.Platform.PlatformInterface.shutdown()
 	_write_result()
 	get_tree().quit()
+
+
+func _before_cleanup() -> void:
+	pass
+
+
+func _result_extras() -> Dictionary:
+	return {}
 
 
 func _ended_early() -> bool:
@@ -480,7 +489,8 @@ func _write_result() -> void:
 	for step: Dictionary in _steps:
 		step.erase("ticks")
 	var file := FileAccess.open(_result_path + ".tmp", FileAccess.WRITE)
-	file.store_string(JSON.stringify({
+	var result := _result_extras()
+	result.merge({
 		"player": role,
 		"kind": kind,
 		"finished": _body_done,
@@ -491,7 +501,8 @@ func _write_result() -> void:
 		"cleanups": _cleanup_results,
 		"operation_failures": _operation_failures,
 		"private": _private_texts,
-	}))
+	})
+	file.store_string(JSON.stringify(result))
 	file.close()
 	DirAccess.rename_absolute(_result_path + ".tmp", _result_path)
 

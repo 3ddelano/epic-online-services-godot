@@ -20,4 +20,4 @@ The sample is a set of missions grouped into chapters (`missions/catalog.gd`), s
 
 - Adding a feature to the sample is a catalog entry and one mission script; the shell, progress and code panel come with it.
 - The link between windows is plain files in `user://`, which only works for windows on the same machine and the same user. Testing across machines needs the player's ids typed in by hand, which the sample does not offer.
-- `--anonymize` replaces display names with "Player N" for screenshots, and `--no-link` keeps a test run out of the other windows. `--mission=<id>` opens a mission at start.
+- `--anonymize` replaces display names with "Player N" for screenshots, and `--no-link` keeps a test run out of the other windows. `--mission=<id>` opens a mission at start. `--link-dir=<dir>` moves the link files out of `user://`, so two windows with separate user directories (and so separate Device IDs) can still link; the end-to-end suite's mission walks use it (`adr/0039-mission-walks-in-the-end-to-end-suite.md`).

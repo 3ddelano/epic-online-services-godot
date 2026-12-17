@@ -71,6 +71,55 @@
       "title": "A join waits for a host whose app was in the background and fails with NoConnection when the host is not back in time",
       "reason": "needs a phone or a suspended host process that stays in its lobby without a connection",
       "covers": []
+    },
+    {
+      "feature": "connect",
+      "mission": "sign_in",
+      "title": "Sign in: the player signs in with the Account Portal, and later with Persistent Auth",
+      "reason": "a person has to finish the login in the browser, and Persistent Auth reuses what that login stored",
+      "covers": []
+    },
+    {
+      "feature": "friends",
+      "mission": "overlay",
+      "title": "Open the overlay: the friends overlay opens, and the page notices when the player closes it",
+      "reason": "the overlay only draws on Windows with the Epic Games Launcher, and a person has to close it with its shortcut",
+      "covers": []
+    },
+    {
+      "feature": "play",
+      "mission": "voice",
+      "title": "Talk over voice: a player picks a microphone with Use and the two players hear each other",
+      "reason": "needs a microphone, speakers and someone listening; the walk checks the voice states and the mute, not the sound",
+      "covers": []
+    },
+    {
+      "feature": "save",
+      "mission": "mods",
+      "title": "Install a mod: the installed and the available mods are listed",
+      "reason": "needs a game published on the Epic Games Store and started from the launcher on Windows or macOS",
+      "covers": []
+    },
+    {
+      "feature": "store",
+      "mission": "store_checkout",
+      "title": "Buy and redeem: the player checks out an offer and redeems the entitlement",
+      "reason": "the purchase is confirmed by a person in the Epic overlay, and redeeming changes the account for good",
+      "covers": []
+    },
+    {
+      "feature": "safety",
+      "mission": "kws",
+      "title": "Gate by age: a young player is registered with a parent's email and asks for permissions",
+      "reason": "needs Kids Web Services enabled for the product, and the parent answers by email",
+      "covers": []
+    },
+    {
+      "feature": "safety",
+      "mission": "anticheat",
+      "title": "Protect a match: a session begins, the other player is registered and messages pass between them",
+      "reason": "the SDK gives out the anti-cheat client only to a protected build started by the Easy Anti-Cheat bootstrapper",
+      "covers": []
     }
   ]
 }
