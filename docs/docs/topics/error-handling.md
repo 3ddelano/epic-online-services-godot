@@ -90,6 +90,7 @@ Asking for what is already so is not a failure either. Deleting or unregistering
 | `HAuth.delete_device_id_async()` | The device has no device id |
 | `HAuth.delete_persistent_auth_async()` | No Epic login is stored |
 | `HSession.unregister_players_async()`, `register_players_async()` | The players weren't registered, or already were |
+| `HLobby.leave_async()`, `destroy_async()`, `HMultiplayer.leave_async()` | EOS no longer has the lobby, for example because its owner destroyed it at the same moment |
 | `HAuth.cancel_login_async()` | No login waits for the player |
 | `HPresence.set_data_async({})`, `remove_data_async([])` | There is nothing to change |
 

@@ -235,12 +235,12 @@ public sealed partial class HLobby : HObject
     public async Task<bool> UpdateAsync() => (await Heos.Await(Native, Native.Call("update_async"))).AsBool();
 
     /// <summary>
-    /// Leave the lobby. Returns <c>true</c> if it worked.<br/> On a search result the local player is not a member of, or a lobby that was already left (see <see cref="IsActive"/>), it fails with <c>EOS.Result.InvalidState</c> without asking EOS, like <see cref="HSession.LeaveAsync"/>
+    /// Leave the lobby. Returns <c>true</c> if it worked.<br/> On a search result the local player is not a member of, or a lobby that was already left (see <see cref="IsActive"/>), it fails with <c>EOS.Result.InvalidState</c> without asking EOS, like <see cref="HSession.LeaveAsync"/>. When EOS no longer has the lobby, for example because its owner destroyed it at the same moment, the local player is out of it as asked: it returns <c>true</c> and emits <see cref="Left"/>
     /// </summary>
     public async Task<bool> LeaveAsync() => (await Heos.Await(Native, Native.Call("leave_async"))).AsBool();
 
     /// <summary>
-    /// Destroy the lobby. Only the owner can call this. Returns true if the destroy was successful
+    /// Destroy the lobby. Only the owner can call this. Returns true if the destroy was successful, or EOS no longer has the lobby
     /// </summary>
     public async Task<bool> DestroyAsync() => (await Heos.Await(Native, Native.Call("destroy_async"))).AsBool();
 
