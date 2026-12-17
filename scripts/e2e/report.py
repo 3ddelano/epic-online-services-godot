@@ -1,3 +1,4 @@
+import base64
 import html
 import json
 import re
@@ -11,6 +12,7 @@ SKIP_LABELS = {
     "needs_platform": "needs another platform",
     "needs_friends": "needs two Epic accounts that are friends",
 }
+KIND_LABELS = {"api": "API behaviours", "walk": "Sample mission walks"}
 PLAYER_LABELS = {"device": "Device ID", "fresh": "new Device ID", "epic": "Epic account"}
 ERROR_LINE = re.compile(r"^(ERROR|SCRIPT ERROR|USER ERROR|USER SCRIPT ERROR): ")
 SCRIPT_ERROR_LINE = re.compile(r"^(SCRIPT ERROR|USER SCRIPT ERROR): ")
@@ -53,8 +55,13 @@ def relevant_log(log):
     return picked
 
 
+def shot_name(scenario_id, role):
+    return f"{scenario_id.replace('/', '__')}.{role}.png"
+
+
 def evaluate(scenario, players, duration_s):
     steps, cleanups, errors, logs, operation_failures, private = [], [], [], [], [], []
+    screenshots = []
     problems, skip = [], None
     for player in players:
         result = player.get("result")
@@ -70,6 +77,10 @@ def evaluate(scenario, players, duration_s):
         cleanups += result.get("cleanups", [])
         operation_failures += [f"{player['role']}: {text}" for text in result.get("operation_failures", [])]
         private += result.get("private", [])
+        if result.get("screenshot") and player.get("shot"):
+            screenshots.append({"player": player["role"], "file": shot_name(scenario.id, player["role"]), "withheld": ""})
+        elif result.get("screenshot_withheld"):
+            screenshots.append({"player": player["role"], "file": "", "withheld": result["screenshot_withheld"]})
         if result.get("skip") and skip is None:
             skip = result["skip"]
     steps.sort(key=lambda step: step.get("started_ms", 0))
@@ -101,8 +112,10 @@ def evaluate(scenario, players, duration_s):
     leaves += [DEVICE_PLAYER_LEFTOVER] * sum(1 for player in signed_in if player["kind"] == "fresh")
     return {
         "id": scenario.id,
+        "kind": scenario.kind,
         "feature": scenario.feature,
         "title": scenario.title,
+        "screenshots": screenshots,
         "status": status,
         "reason": reason,
         "skip_category": category,
@@ -130,7 +143,7 @@ def step_reason(step):
 
 def skipped(scenario, category, reason):
     return {
-        "id": scenario.id, "feature": scenario.feature, "title": scenario.title, "status": "skipped",
+        "id": scenario.id, "kind": scenario.kind, "feature": scenario.feature, "title": scenario.title, "screenshots": [], "status": "skipped",
         "reason": f"{SKIP_LABELS.get(category, category)}: {reason}", "skip_category": category, "duration_s": 0.0,
         "players": [{"role": role, "kind": kind} for role, kind in scenario.players.items()],
         "steps": [], "cleanups": [], "errors": [], "operation_failures": [], "logs": [],
@@ -146,14 +159,23 @@ def broken(scenario, reason):
 
 def manual_result(entry):
     return {
-        "id": "", "feature": entry.feature, "title": entry.title, "status": "manual", "reason": entry.reason,
+        "id": "", "kind": entry.kind, "feature": entry.feature, "title": entry.title, "screenshots": [], "status": "manual", "reason": entry.reason,
         "skip_category": "", "duration_s": 0.0, "players": [], "steps": [], "cleanups": [], "errors": [],
         "operation_failures": [], "logs": [], "covers": list(entry.covers), "leaves": [], "private": [],
     }
 
 
-def build(run, results, coverage, masker, new_pooled_players=0):
-    totals = {status: sum(1 for result in results if result["status"] == status) for status in STATUSES}
+def count_statuses(results):
+    return {status: sum(1 for result in results if result["status"] == status) for status in STATUSES}
+
+
+def totals_text(totals):
+    return ", ".join(f"{totals[status]} {STATUS_LABELS[status]}" for status in STATUSES)
+
+
+def build(run, results, coverage, masker, new_pooled_players=0, chapters=None):
+    totals = count_statuses(results)
+    chapters = chapters or {}
     leftovers = {POOLED_PLAYER_LEFTOVER: new_pooled_players} if new_pooled_players else {}
     cleanup_failures = []
     for result in results:
@@ -166,11 +188,17 @@ def build(run, results, coverage, masker, new_pooled_players=0):
                     for result in results for step in result["steps"] if step.get("issue") and step.get("status") == "passed"]
     features = {}
     for result in results:
-        features.setdefault(result["feature"], []).append({key: value for key, value in result.items() if key not in ("private", "leaves")})
+        features.setdefault((result.get("kind", "api"), result["feature"]), []).append({key: value for key, value in result.items() if key not in ("private", "leaves")})
+    order = list(chapters)
+    walk_order = lambda name: order.index(name) if name in order else len(order)
+    keys = sorted(features, key=lambda key: (0, 0, key[1]) if key[0] == "api" else (1, walk_order(key[1]), key[1]))
     report = {
         "run": run,
         "totals": totals,
-        "features": [{"name": name, "scenarios": features[name]} for name in sorted(features)],
+        "kinds": [{"kind": kind, "title": KIND_LABELS[kind], "totals": count_statuses([result for result in results if result.get("kind", "api") == kind])}
+                  for kind in KIND_LABELS if any(key[0] == kind for key in keys)],
+        "features": [{"name": name, "kind": kind, "title": chapters.get(name, name) if kind == "walk" else name.replace("_", " ").capitalize(), "scenarios": features[(kind, name)]}
+                     for kind, name in keys],
         "coverage": coverage,
         "leaves_at_epic": [{"text": text, "count": count} for text, count in sorted(leftovers.items())],
         "cleanup_failures": cleanup_failures,
@@ -207,17 +235,20 @@ def toon_list(name, items):
 
 def summary_lines(report, paths):
     run = report["run"]
-    lines = [f"run: {run['id']}, Godot {run['godot_version']}, {run['jobs']} parallel, {run['epic_accounts']} Epic account(s), Dev Auth {run['dev_auth']}"]
+    lines = [f"run: {run['id']}, Godot {run['godot_version']}, {run['jobs']} parallel, {run['epic_accounts']} Epic account(s), Dev Auth {run['dev_auth']}, walks {run.get('walks', 'headless')}"]
     rows = []
     for feature in report["features"]:
         for scenario in feature["scenarios"]:
             passed_steps = sum(1 for step in scenario["steps"] if step["status"] == "passed")
             summary = scenario["reason"] if scenario["status"] != "passed" else f"{passed_steps} steps"
-            rows.append({"scenario": scenario["id"] or f"{feature['name']}: {scenario['title']}", "status": STATUS_LABELS[scenario["status"]],
+            label = f"walks/{feature['name']}" if feature.get("kind") == "walk" else feature["name"]
+            rows.append({"scenario": scenario["id"] or f"{label}: {scenario['title']}", "status": STATUS_LABELS[scenario["status"]],
                          "seconds": scenario["duration_s"], "summary": summary})
     lines += toon_table("scenarios", ["scenario", "status", "seconds", "summary"], rows)
     totals = report["totals"]
-    lines.append("result: " + ", ".join(f"{totals[status]} {STATUS_LABELS[status]}" for status in STATUSES) + f" in {run['duration_s']} s")
+    lines.append("result: " + totals_text(totals) + f" in {run['duration_s']} s")
+    for kind in report.get("kinds", []):
+        lines.append(f"{kind['kind']}: {totals_text(kind['totals'])}")
     coverage = report["coverage"]
     lines.append(f"coverage: {coverage['heos_covered']} of {coverage['heos_total']} public H* methods, {len(coverage['low_level'])} EOS interface methods, {len(coverage['manual_only'])} only on the manual list")
     if report["cleanup_failures"]:
@@ -225,6 +256,10 @@ def summary_lines(report, paths):
     if report.get("known_issues"):
         lines += toon_list("known_issues", report["known_issues"])
     lines += toon_list("leaves_at_epic", [f"{item['count']} x {item['text']}" for item in report["leaves_at_epic"]])
+    shots = [f"{scenario['id']}: {shot['player']}: {shot['file']}" for feature in report["features"] for scenario in feature["scenarios"]
+             for shot in scenario.get("screenshots", []) if shot.get("file")]
+    if shots:
+        lines += toon_list("screenshots", shots)
     lines.append(f"report: {paths['html']}")
     lines.append(f"json: {paths['json']}")
     if paths.get("logs"):
@@ -238,6 +273,8 @@ CSS = """
 body{margin:0;padding:24px;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
 main{max-width:980px;margin:0 auto}
 h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 8px}h3{font-size:15px;margin:20px 0 6px}
+h2.kind{font-size:20px;margin:40px 0 0;padding-top:16px;border-top:2px solid var(--line)}
+img.shot{max-width:100%;border:1px solid var(--line);border-radius:6px}
 .muted{color:var(--muted)}
 .totals{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
 .total{border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--card)}
@@ -275,7 +312,7 @@ def render_step(step):
             f"<td class=\"text\">{e(step['text'])}{detail}</td><td class=\"ms\">{e(mark)}</td><td class=\"ms\">{e(step['duration_ms'])} ms</td></tr>")
 
 
-def render_scenario(scenario):
+def render_scenario(scenario, shots=None):
     status = scenario["status"]
     players = ", ".join(f"{player['role']} ({PLAYER_LABELS.get(player['kind'], player['kind'])})" for player in scenario["players"])
     parts = []
@@ -292,6 +329,13 @@ def render_scenario(scenario):
         parts.append("<h3>Errors</h3><pre>" + e("\n".join(scenario["errors"])) + "</pre>")
     if scenario["operation_failures"]:
         parts.append("<h3>Calls that reported a failure</h3><pre>" + e("\n".join(scenario["operation_failures"])) + "</pre>")
+    for shot in scenario.get("screenshots", []):
+        data = (shots or {}).get(shot.get("file", ""))
+        if data:
+            encoded = base64.b64encode(data).decode("ascii")
+            parts.append(f"<h3>What {e(shot['player'])} saw when the walk ended</h3><img class=\"shot\" alt=\"The sample's window of {e(shot['player'])}\" src=\"data:image/png;base64,{encoded}\">")
+        elif shot.get("withheld"):
+            parts.append(f"<p class=\"muted\">No screenshot of {e(shot['player'])}: {e(shot['withheld'])}.</p>")
     for log in scenario["logs"]:
         parts.append(f"<h3>Log of {e(log['player'])}</h3><pre>" + e("\n".join(log["lines"])) + "</pre>")
     if scenario["covers"]:
@@ -303,23 +347,32 @@ def render_scenario(scenario):
             f"<div class=\"body\">{''.join(parts)}</div></details>")
 
 
-def render_html(report):
+def render_html(report, shots=None):
     run, totals, coverage = report["run"], report["totals"], report["coverage"]
     out = ["<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">",
            f"<title>EOSG end-to-end run {e(run['id'])}</title><style>{CSS}</style></head><body><main>",
            "<h1>EOSG end-to-end behaviour run</h1>",
            f"<p class=\"muted\">{e(run['started'])} · run id {e(run['id'])} · Godot {e(run['godot_version'])} on {e(run['platform'])} · {e(run['duration_s'])} s · "
            f"{e(run['jobs'])} parallel · {e(run['epic_accounts'])} Epic account(s) · Dev Auth {e(run['dev_auth'])}"
+           + (f" · walks {e(run['walks'])}" if run.get("walks") else "")
+           + (f" · only {e(KIND_LABELS[run['kind']].lower())}" if run.get("kind") else "")
            + (f" · filter: {e(' '.join(run['filters']))}" if run.get("filters") else "") + "</p>",
            "<div class=\"totals\">"]
     for status in STATUSES:
         out.append(f"<div class=\"total\"><b>{totals[status]}</b><span class=\"badge {status}\">{e(STATUS_LABELS[status])}</span></div>")
     out.append("</div>")
+    kinds = {kind["kind"]: kind for kind in report.get("kinds", [])}
+    shown_kind = None
     for feature in report["features"]:
+        kind = feature.get("kind", "api")
+        if kind != shown_kind and kind in kinds:
+            shown_kind = kind
+            kind_text = ", ".join(f"{count} {STATUS_LABELS[status]}" for status, count in kinds[kind]["totals"].items() if count)
+            out.append(f"<h2 class=\"kind\" id=\"{e(kind)}\">{e(kinds[kind]['title'])} <span class=\"muted\">({e(kind_text)})</span></h2>")
         counts = {status: sum(1 for scenario in feature["scenarios"] if scenario["status"] == status) for status in STATUSES}
         text = ", ".join(f"{count} {STATUS_LABELS[status]}" for status, count in counts.items() if count)
-        out.append(f"<h2>{e(feature['name'].replace('_', ' ').capitalize())} <span class=\"muted\">({e(text)})</span></h2>")
-        out += [render_scenario(scenario) for scenario in feature["scenarios"]]
+        out.append(f"<h2>{e(feature.get('title') or feature['name'])} <span class=\"muted\">({e(text)})</span></h2>")
+        out += [render_scenario(scenario, shots) for scenario in feature["scenarios"]]
     if report.get("known_issues"):
         out.append("<h2>Known issues that still show</h2><ul>" + "".join(f"<li>{e(text)}</li>" for text in report["known_issues"]) + "</ul>")
     out.append("<h2>What this run leaves at Epic</h2>")
@@ -340,9 +393,12 @@ def render_html(report):
     return "\n".join(out)
 
 
-def write(report, directory):
+def write(report, directory, shots=None):
     directory.mkdir(parents=True, exist_ok=True)
     json_path, html_path = directory / "report.json", directory / "report.html"
     json_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    html_path.write_text(render_html(report), encoding="utf-8")
+    html_path.write_text(render_html(report, shots), encoding="utf-8")
+    for name, data in (shots or {}).items():
+        (directory / "screenshots").mkdir(exist_ok=True)
+        (directory / "screenshots" / name).write_bytes(data)
     return {"json": json_path, "html": html_path}

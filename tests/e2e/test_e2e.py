@@ -64,7 +64,7 @@ class CatalogTest(unittest.TestCase):
     def test_repo_catalog_is_valid(self):
         scenarios = catalog.load_scenarios()
         manual, manual_problems = catalog.load_manual()
-        problems = catalog.catalog_problems(scenarios, manual, manual_problems, catalog.heos_methods(), catalog.eos_methods())
+        problems = catalog.catalog_problems(scenarios, manual, manual_problems, catalog.heos_methods(), catalog.eos_methods(), catalog.load_missions())
         self.assertEqual(problems, [])
         self.assertGreaterEqual(len(scenarios), 10)
         self.assertGreaterEqual(len(manual), 3)
@@ -140,6 +140,107 @@ class CatalogTest(unittest.TestCase):
             entries, problems = catalog.load_manual(path)
         self.assertEqual(entries, [])
         self.assertIn("no reason", problems[0])
+
+
+WALK = """extends "../../walk.gd"
+
+const TITLE: String = "Host a lobby: the lobby is created"
+const MISSION: String = "host_lobby"
+const PLAYERS: Dictionary = {"player": "device"}
+const COVERS: Array = []
+
+
+func player() -> void:
+	pass
+"""
+MISSIONS = """const CHAPTERS := [
+	{
+		id = "connect", title = "Get connected", color = Color("#2f6fdf"),
+		missions = [
+			{id = "boot", title = "Boot the SDK", interfaces = ["Platform"], minutes = 2, login = false},
+		],
+	},
+	{
+		id = "play", title = "Play together", color = Color("#12a37f"),
+		missions = [
+			{id = "host_lobby", title = "Host a lobby", interfaces = ["Lobby"], minutes = 4},
+			{id = "voice", title = "Talk over voice", interfaces = ["RTC"], minutes = 5, players = 2, needs = "portal"},
+		],
+	},
+]
+"""
+
+
+def parse_walk(source=WALK, relative="play/host_lobby.gd"):
+    with tempfile.TemporaryDirectory() as root:
+        return catalog.parse_scenario(write_scenario(root, relative, source), pathlib.Path(root), "walk")
+
+
+def canned_missions():
+    with tempfile.TemporaryDirectory() as root:
+        path = pathlib.Path(root) / "catalog.gd"
+        path.write_text(MISSIONS, encoding="utf-8")
+        return catalog.load_missions(path)
+
+
+class WalkCatalogTest(unittest.TestCase):
+    def test_every_mission_of_the_sample_has_a_walk_or_a_manual_entry(self):
+        missions = catalog.load_missions()
+        self.assertGreaterEqual(len(missions), 28)
+        self.assertEqual(len({mission.id for mission in missions}), len(missions))
+        for mission in missions:
+            self.assertTrue((ROOT / "sample" / "missions" / mission.chapter / f"{mission.id}.gd").is_file(), mission.id)
+        manual, _ = catalog.load_manual()
+        self.assertEqual(catalog.walk_problems(catalog.load_scenarios(), manual, missions), [])
+
+    def test_missions_are_read_from_the_sample_catalog(self):
+        missions = canned_missions()
+        self.assertEqual([(m.id, m.chapter, m.chapter_title, m.needs, m.players) for m in missions],
+                         [("boot", "connect", "Get connected", "", 1), ("host_lobby", "play", "Play together", "", 1), ("voice", "play", "Play together", "portal", 2)])
+
+    def test_a_walk_names_its_mission(self):
+        walk = parse_walk()
+        self.assertEqual((walk.id, walk.kind, walk.feature, walk.mission, walk.problems), ("walks/play/host_lobby", "walk", "play", "host_lobby", []))
+        self.assertIn("const MISSION is missing", " ".join(parse_walk(WALK.replace("const MISSION: String = \"host_lobby\"\n", "")).problems))
+        self.assertIn("MISSION is only for walks", " ".join(parse(WALK, "lobbies/host.gd").problems))
+
+    def test_a_mission_without_a_walk_is_a_problem(self):
+        missions = canned_missions()
+        problems = catalog.walk_problems([parse_walk()], [], missions)
+        self.assertEqual(len(problems), 2)
+        self.assertIn("the mission `boot` has no walk: add tests/e2e/walks/connect/boot.gd", problems[0])
+        self.assertIn("the mission `voice` has no walk", problems[1])
+        manual = [catalog.Manual("connect", "Boot by hand", "a reason", [], "boot"), catalog.Manual("play", "Voice by hand", "a reason", [], "voice")]
+        self.assertEqual(catalog.walk_problems([parse_walk()], manual, missions), [])
+        self.assertEqual([entry.kind for entry in manual + [catalog.Manual("auth", "Portal login", "a person")]], ["walk", "walk", "api"])
+
+    def test_walk_problems_are_reported(self):
+        missions = canned_missions()
+        both = [catalog.Manual("connect", "Boot", "r", [], "boot"), catalog.Manual("play", "Voice", "r", [], "voice")]
+        unknown = catalog.walk_problems([parse_walk(), parse_walk(WALK.replace("host_lobby", "no_such"), "play/other.gd")], both, missions)
+        self.assertIn("walks/play/other: MISSION names `no_such`, which is not in sample/missions/catalog.gd", unknown)
+        misplaced = catalog.walk_problems([parse_walk(relative="connect/host_lobby.gd")], both, missions)
+        self.assertIn("its walk lives in tests/e2e/walks/play/", " ".join(misplaced))
+        three = WALK.replace("{\"player\": \"device\"}", "{\"player\": \"device\", \"b\": \"device\", \"c\": \"device\"}")
+        self.assertIn("a walk has one or two players", " ".join(catalog.walk_problems([parse_walk(three)], both, missions)))
+        stale = catalog.walk_problems([parse_walk()], both + [catalog.Manual("play", "Gone", "r", [], "gone")], missions)
+        self.assertIn("manual.json: `Gone` names the mission `gone`", " ".join(stale))
+        elsewhere = catalog.walk_problems([parse_walk()], [catalog.Manual("play", "Boot", "r", [], "boot"), both[1]], missions)
+        self.assertEqual(elsewhere, ["manual.json: `Boot` names the mission `boot`, so its feature is the chapter `connect`"])
+
+    def test_scenarios_can_be_chosen_by_kind(self):
+        scenarios = [parse(SCENARIO), parse_walk()]
+        self.assertEqual([s.id for s in catalog.select(scenarios, [], "walk")], ["walks/play/host_lobby"])
+        self.assertEqual([s.id for s in catalog.select(scenarios, [], "api")], ["lobbies/meet"])
+        self.assertEqual([s.id for s in catalog.select(scenarios, ["walks"])], ["walks/play/host_lobby"])
+        self.assertEqual([s.id for s in catalog.select(scenarios, ["host_lobby"], "api")], [])
+
+    def test_repo_walks_extend_the_walk_base(self):
+        walks = [scenario for scenario in catalog.load_scenarios() if scenario.kind == "walk"]
+        self.assertGreaterEqual(len(walks), 28)
+        for walk in walks:
+            self.assertTrue(walk.path.read_text(encoding="utf-8").startswith("extends \"../../walk.gd\"\n"), walk.id)
+            self.assertTrue(runner.UI_DRIVER.is_file())
 
 
 class MaskingTest(unittest.TestCase):
@@ -228,6 +329,23 @@ class RunnerTest(unittest.TestCase):
         self.assertLessEqual(most[0], 2)
         self.assertEqual(sorted(pool.acquire(2)), ["user1", "user2"])
 
+    def test_a_scenario_that_waits_for_an_account_does_not_hold_a_worker(self):
+        pool = runner.AccountPool(["user1", "user2"])
+        pending = ["two", "one", "none", "other"]
+        needs = {"two": 2, "one": 1, "none": 0, "other": 0}
+        self.assertEqual(pool.acquire_next(pending, needs.get), ("two", ["user1", "user2"]))
+        self.assertEqual(pool.acquire_next(pending, needs.get), ("none", []))
+        self.assertEqual(pending, ["one", "other"])
+        waited = []
+        thread = threading.Thread(target=lambda: waited.append(pool.acquire_next(["one"], needs.get)))
+        thread.start()
+        thread.join(timeout=0.3)
+        self.assertTrue(thread.is_alive())
+        pool.release(["user1", "user2"])
+        thread.join(timeout=5)
+        self.assertEqual(waited, [("one", ["user1"])])
+        self.assertEqual(pool.acquire_next([], needs.get), (None, []))
+
     def test_accounts_of_another_running_run_are_left_out(self):
         with tempfile.TemporaryDirectory() as root:
             first = runner.AccountPool(["user1"], root)
@@ -266,6 +384,69 @@ class RunnerTest(unittest.TestCase):
             for key in ("HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "APPDATA"):
                 self.assertTrue(env[key].startswith(root), key)
                 self.assertTrue(pathlib.Path(env[key]).is_dir(), key)
+
+
+class WalkRunnerTest(unittest.TestCase):
+    def test_a_display_needs_xvfb_only_on_linux(self):
+        self.assertEqual(runner.Display.problem(False), "")
+        self.assertEqual(runner.Display(False).open(), ({}, None))
+        runner.Display.close(None)
+
+    def test_walks_get_more_time_under_software_rendering(self):
+        current = runner.Run("godot", "e2e-abc123", 1, runner.AccountPool([]), None, {}, ".", lambda message: None, runner.Display(False))
+        self.assertEqual(current.time_limit(parse_walk()), 120)
+        current.display = runner.Display(True)
+        expected = 120 * (runner.SOFTWARE_RENDERING_FACTOR if runner.PLATFORM == "linux" else 1)
+        self.assertEqual(current.time_limit(parse_walk()), expected)
+        self.assertEqual(current.time_limit(parse(SCENARIO)), 90)
+
+
+class WalkReportTest(unittest.TestCase):
+    def setUp(self):
+        self.masker = masking.Masker(env={"PRODUCT_ID": "prod-Secret-1"}, names=["Cool Player"], home="/home/someone", user="someone", host="devbox")
+        self.api = parse(SCENARIO)
+        self.walk = parse_walk()
+
+    def build(self):
+        shown = player("player", steps=[step("failed", player="player")], shot=b"\x89PNG-bytes")
+        shown["result"]["screenshot"] = "screenshot.png"
+        hidden = player("player", steps=[step("failed", player="player")])
+        hidden["result"]["screenshot_withheld"] = "the page shows an id"
+        results = [report.evaluate(self.walk, [shown], 3.0), report.evaluate(self.api, [player("owner"), player("member", "epic", steps=[step(player="member")])], 2.0),
+                   report.evaluate(parse_walk(WALK.replace("Host a lobby: the lobby is created", "Boot"), "connect/boot.gd"), [hidden], 1.0),
+                   report.manual_result(catalog.Manual("play", "Voice by ear", "needs someone listening", [], "voice"))]
+        run = {"id": "e2e-abc123", "started": "2026-01-01 10:00:00", "duration_s": 6.0, "godot_version": "4.7", "platform": "linux", "jobs": 4,
+               "epic_accounts": 1, "dev_auth": "up", "filters": [], "kind": "", "walks": "in windows"}
+        coverage = catalog.coverage([self.api, self.walk], [], ["HLobbies.create_lobby_async"])
+        return report.build(run, results, coverage, self.masker, 0, {"connect": "Get connected", "play": "Play together"})
+
+    def test_walks_are_their_own_group_in_the_sample_order(self):
+        built = self.build()
+        self.assertEqual([(feature["kind"], feature["name"], feature["title"]) for feature in built["features"]],
+                         [("api", "lobbies", "Lobbies"), ("walk", "connect", "Get connected"), ("walk", "play", "Play together")])
+        self.assertEqual([(kind["kind"], kind["totals"]["passed"], kind["totals"]["failed"], kind["totals"]["manual"]) for kind in built["kinds"]], [("api", 1, 0, 0), ("walk", 0, 2, 1)])
+        text = "\n".join(report.summary_lines(built, {"html": "r.html", "json": "r.json"}))
+        self.assertIn("api: 1 passed, 0 failed", text)
+        self.assertIn("walk: 0 passed, 2 failed, 0 timed out, 0 skipped, 1 manual", text)
+        self.assertIn("\"walks/play: Voice by ear\",manual", text)
+        self.assertIn("walks/play/host_lobby: player: walks__play__host_lobby.player.png", text)
+
+    def test_a_failed_walk_attaches_its_screenshot_or_says_why_not(self):
+        built = self.build()
+        shots = {"walks__play__host_lobby.player.png": b"\x89PNG-bytes"}
+        walk = built["features"][2]["scenarios"][0]
+        self.assertEqual(walk["screenshots"], [{"player": "player", "file": "walks__play__host_lobby.player.png", "withheld": ""}])
+        page = report.render_html(built, shots)
+        self.assertIn("src=\"data:image/png;base64,iVBORy1ieXRlcw==\"", page)
+        self.assertEqual(page.count("src="), 1)
+        self.assertIn("No screenshot of player: the page shows an id.", page)
+        self.assertIn("<h2 class=\"kind\" id=\"walk\">Sample mission walks", page)
+        self.assertIn("<h2 class=\"kind\" id=\"api\">API behaviours", page)
+        for external in ("http://", "https://", "<script", "<link", "url(", "@import"):
+            self.assertNotIn(external, page)
+        with tempfile.TemporaryDirectory() as root:
+            report.write(built, pathlib.Path(root), shots)
+            self.assertEqual((pathlib.Path(root) / "screenshots" / "walks__play__host_lobby.player.png").read_bytes(), b"\x89PNG-bytes")
 
 
 class ReportTest(unittest.TestCase):
@@ -422,6 +603,18 @@ class CommandLineTest(unittest.TestCase):
         self.assertIn("unknown flag --nope", unknown.stdout)
         self.assertEqual(self.run_tool("--jobs", "0").returncode, 2)
         self.assertEqual(self.run_tool("no_such_scenario_name").returncode, 2)
+        self.assertEqual(self.run_tool("--kind", "nope").returncode, 2)
+
+    def test_list_can_show_one_kind(self):
+        walks = self.run_tool("list", "--kind", "walks")
+        self.assertEqual(walks.returncode, 0, walks.stdout + walks.stderr)
+        self.assertIn("walks/play/host_lobby,1 Device ID player", walks.stdout)
+        self.assertIn("walks/play/invite_join,2 Device ID players", walks.stdout)
+        self.assertNotIn("lobbies/kick_member", walks.stdout)
+        self.assertIn("missions of the sample have a walk", walks.stdout)
+        api = self.run_tool("list", "--kind", "api")
+        self.assertIn("lobbies/kick_member", api.stdout)
+        self.assertNotIn("walks/", api.stdout)
 
 
 if __name__ == "__main__":

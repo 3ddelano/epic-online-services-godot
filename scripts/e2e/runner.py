@@ -7,7 +7,6 @@ import sys
 import tempfile
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import report as reporting
@@ -15,6 +14,10 @@ import report as reporting
 REPO = Path(__file__).resolve().parents[2]
 SAMPLE = REPO / "sample"
 PLAYER_SCRIPT = REPO / "tests" / "e2e" / "player.gd"
+UI_DRIVER = REPO / ".agents" / "skills" / "verify-eosg" / "harness" / "ui_driver.gd"
+WALK_WINDOW = "1280x800"
+XVFB_SCREEN = WALK_WINDOW + "x24"
+SOFTWARE_RENDERING_FACTOR = 3
 ADDON_BIN = SAMPLE / "addons" / "epic-online-services-godot" / "bin"
 DEV_AUTH_HOST, DEV_AUTH_PORT = "localhost", 4545
 STOP_GRACE_S = 60
@@ -62,6 +65,39 @@ def import_sample(godot):
         if (SAMPLE / ".godot" / "global_script_class_cache.cfg").exists():
             return True
     return False
+
+
+class Display:
+    def __init__(self, wanted):
+        self.wanted = wanted
+
+    @staticmethod
+    def problem(wanted):
+        if wanted and PLATFORM == "linux" and not os.environ.get("EOSG_DISPLAY") and not shutil.which("Xvfb"):
+            return "--display needs Xvfb on Linux, or EOSG_DISPLAY=:N for a display that is already there"
+        return ""
+
+    def open(self):
+        if not self.wanted or PLATFORM != "linux":
+            return {}, None
+        existing = os.environ.get("EOSG_DISPLAY")
+        if existing:
+            return {"DISPLAY": existing, "WAYLAND_DISPLAY": ""}, None
+        read_end, write_end = os.pipe()
+        process = subprocess.Popen(["Xvfb", "-displayfd", str(write_end), "-screen", "0", XVFB_SCREEN, "-nolisten", "tcp"], pass_fds=(write_end,),
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, start_new_session=True)
+        os.close(write_end)
+        with os.fdopen(read_end) as file:
+            number = file.readline().strip()
+        if not number.isdigit():
+            stop_process(process)
+            raise OSError("Xvfb did not report a display number")
+        return {"DISPLAY": f":{number}", "WAYLAND_DISPLAY": ""}, process
+
+    @staticmethod
+    def close(process):
+        if process is not None:
+            stop_process(process)
 
 
 def process_alive(pid):
@@ -144,9 +180,25 @@ class AccountPool:
             leased, self._free = self._free[:count], self._free[count:]
             return leased
 
+    def acquire_next(self, pending, needed):
+        with self._condition:
+            while pending:
+                for item in pending:
+                    count = needed(item)
+                    if count <= len(self._free):
+                        pending.remove(item)
+                        leased, self._free = self._free[:count], self._free[count:]
+                        return item, leased
+                self._condition.wait()
+        return None, []
+
     def release(self, leased):
         with self._condition:
             self._free += leased
+            self._condition.notify_all()
+
+    def wake(self):
+        with self._condition:
             self._condition.notify_all()
 
 
@@ -209,7 +261,7 @@ def player_environment(home):
 
 
 class Run:
-    def __init__(self, godot, run_id, jobs, accounts, devices, settings, work_dir, progress):
+    def __init__(self, godot, run_id, jobs, accounts, devices, settings, work_dir, progress, display=None):
         self.godot = godot
         self.run_id = run_id
         self.jobs = jobs
@@ -220,35 +272,60 @@ class Run:
         self.progress = progress
         self.auth_up = dev_auth_up()
         self.logs = {}
+        self.shots = {}
+        self.display = display or Display(False)
         self.cancelled = False
 
     def run_all(self, scenarios):
         results = {}
         ordered = sorted(scenarios, key=lambda scenario: -scenario.epic_accounts)
-        with ThreadPoolExecutor(max_workers=max(1, self.jobs)) as pool:
-            futures = {scenario.id: pool.submit(self._run_one, index, scenario) for index, scenario in enumerate(ordered)}
-            try:
-                for scenario_id, future in futures.items():
-                    results[scenario_id] = future.result()
-            except KeyboardInterrupt:
-                self.cancel()
-                self.progress("interrupted: the players clean up and stop")
-                for future in futures.values():
-                    future.result()
-                raise
+        pending = list(enumerate(ordered))
+        threads = [threading.Thread(target=self._work, args=(pending, results), daemon=True) for _ in range(max(1, self.jobs))]
+        for thread in threads:
+            thread.start()
+        try:
+            self._join(threads)
+        except KeyboardInterrupt:
+            self.cancel()
+            self.progress("interrupted: the players clean up and stop")
+            self._join(threads)
+            raise
         return [results[scenario.id] for scenario in scenarios]
+
+    @staticmethod
+    def _join(threads):
+        while any(thread.is_alive() for thread in threads):
+            for thread in threads:
+                thread.join(timeout=POLL_S)
+
+    def _accounts_needed(self, item):
+        scenario = item[1]
+        return 0 if self.cancelled or skip_reason(scenario, len(self.pool.names), self.auth_up) else scenario.epic_accounts
+
+    def _work(self, pending, results):
+        while True:
+            item, leased = self.pool.acquire_next(pending, self._accounts_needed)
+            if item is None:
+                return
+            index, scenario = item
+            try:
+                results[scenario.id] = self._run_one(index, scenario, leased)
+            except Exception as error:
+                results[scenario.id] = reporting.broken(scenario, f"the runner failed: {error}")
+            finally:
+                self.pool.release(leased)
 
     def cancel(self):
         self.cancelled = True
+        self.pool.wake()
 
-    def _run_one(self, index, scenario):
+    def _run_one(self, index, scenario, leased):
         reason = skip_reason(scenario, len(self.pool.names), self.auth_up)
         if reason:
             self.progress(f"{scenario.id}: skipped")
             return reporting.skipped(scenario, *reason)
         if self.cancelled:
             return reporting.skipped(scenario, "cancelled", "the run was interrupted")
-        leased = self.pool.acquire(scenario.epic_accounts)
         homes = self.devices.acquire(scenario.device_players)
         try:
             self.progress(f"{scenario.id}: started")
@@ -260,11 +337,17 @@ class Run:
                 return reporting.broken(scenario, f"the runner could not start the players: {error}")
             result = reporting.evaluate(scenario, players, time.monotonic() - start)
             self.logs[scenario.id] = {player["role"]: player["log"] for player in players}
+            for player in players:
+                if player["shot"]:
+                    self.shots[reporting.shot_name(scenario.id, player["role"])] = player["shot"]
             self.progress(f"{scenario.id}: {reporting.STATUS_LABELS[result['status']]} in {result['duration_s']} s")
             return result
         finally:
-            self.pool.release(leased)
             self.devices.release(homes)
+
+    def time_limit(self, scenario):
+        slow = scenario.kind == "walk" and self.display.wanted and PLATFORM == "linux"
+        return scenario.timeout * (SOFTWARE_RENDERING_FACTOR if slow else 1)
 
     def _run_players(self, index, scenario, leased, homes):
         directory = self.work_dir / scenario.id.replace("/", "__")
@@ -273,30 +356,44 @@ class Run:
         tag = f"{self.run_id}-{index:02d}"
         leased, homes = list(leased), list(homes)
         players = []
-        for role, kind in scenario.players.items():
-            (directory / role).mkdir(parents=True)
-            home = homes.pop(0) if kind == "device" else directory / role / "home"
-            home.mkdir(parents=True, exist_ok=True)
-            player = {
-                "role": role, "kind": kind, "result": None, "exit_code": None, "killed": False, "log": "",
-                "result_path": directory / role / "result.json", "abort_path": directory / role / "abort",
-                "log_path": directory / role / "godot.log", "aborted": False,
-            }
-            spec = {
-                "script": str(scenario.path), "role": role, "kind": kind, "credential": leased.pop(0) if kind == "epic" else "",
-                "tag": tag, "run_id": self.run_id, "settings": self.settings, "shared_dir": str(shared),
-                "result": str(player["result_path"]), "abort": str(player["abort_path"]), "deadline_s": scenario.timeout,
-            }
-            spec_path = directory / role / "spec.json"
-            spec_path.write_text(json.dumps(spec), encoding="utf-8")
-            env = player_environment(home)
-            env["EOSG_E2E_SPEC"] = str(spec_path)
-            command = [self.godot, "--headless", "--path", str(SAMPLE), "-s", str(PLAYER_SCRIPT), "--", "--no-link", "--anonymize"]
-            player["log_file"] = open(player["log_path"], "wb")
-            own_group = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if sys.platform == "win32" else {"start_new_session": True}
-            player["process"] = subprocess.Popen(command, stdout=player["log_file"], stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=env, cwd=str(REPO), **own_group)
-            players.append(player)
-        self._wait(scenario, players, shared)
+        walk = scenario.kind == "walk"
+        try:
+            for slot, (role, kind) in enumerate(scenario.players.items(), start=1):
+                (directory / role).mkdir(parents=True)
+                home = homes.pop(0) if kind == "device" else directory / role / "home"
+                home.mkdir(parents=True, exist_ok=True)
+                player = {
+                    "role": role, "kind": kind, "result": None, "exit_code": None, "killed": False, "log": "",
+                    "result_path": directory / role / "result.json", "abort_path": directory / role / "abort",
+                    "log_path": directory / role / "godot.log", "aborted": False, "shot": b"",
+                    "shot_path": directory / role / "screenshot.png", "screen": None,
+                }
+                players.append(player)
+                spec = {
+                    "script": str(scenario.path), "role": role, "kind": kind, "credential": leased.pop(0) if kind == "epic" else "",
+                    "tag": tag, "run_id": self.run_id, "settings": self.settings, "shared_dir": str(shared),
+                    "result": str(player["result_path"]), "abort": str(player["abort_path"]), "deadline_s": self.time_limit(scenario),
+                }
+                if walk:
+                    spec.update({"ui_driver": str(UI_DRIVER), "screenshot": str(player["shot_path"]), "slot": slot})
+                spec_path = directory / role / "spec.json"
+                spec_path.write_text(json.dumps(spec), encoding="utf-8")
+                env = player_environment(home)
+                env["EOSG_E2E_SPEC"] = str(spec_path)
+                command = [self.godot, "--headless", "--path", str(SAMPLE), "-s", str(PLAYER_SCRIPT), "--", "--no-link", "--anonymize"]
+                if walk:
+                    shown = self.display.wanted
+                    screen_env, player["screen"] = self.display.open()
+                    env.update(screen_env)
+                    window = ["--audio-driver", "Dummy", "--resolution", WALK_WINDOW, "--position", "0,0"] if shown else ["--headless"]
+                    command = [self.godot, *window, "--path", str(SAMPLE), "-s", str(PLAYER_SCRIPT), "--", "--anonymize", f"--player-slot={slot}", f"--link-dir={shared / 'link'}"]
+                player["log_file"] = open(player["log_path"], "wb")
+                own_group = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if sys.platform == "win32" else {"start_new_session": True}
+                player["process"] = subprocess.Popen(command, stdout=player["log_file"], stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=env, cwd=str(REPO), **own_group)
+            self._wait(scenario, players, shared)
+        finally:
+            for player in players:
+                self.display.close(player["screen"])
         for player in players:
             player["log_file"].close()
             player["log"] = player["log_path"].read_text(encoding="utf-8", errors="replace")
@@ -305,10 +402,15 @@ class Run:
                 player["result"] = json.loads(player["result_path"].read_text(encoding="utf-8"))
             except (OSError, ValueError):
                 player["result"] = None
-        return [{key: player[key] for key in ("role", "kind", "result", "exit_code", "killed", "log")} for player in players]
+            if (player["result"] or {}).get("screenshot"):
+                try:
+                    player["shot"] = player["shot_path"].read_bytes()
+                except OSError:
+                    pass
+        return [{key: player[key] for key in ("role", "kind", "result", "exit_code", "killed", "log", "shot")} for player in players]
 
     def _wait(self, scenario, players, shared):
-        hard_limit = time.monotonic() + scenario.timeout + STOP_GRACE_S
+        hard_limit = time.monotonic() + self.time_limit(scenario) + STOP_GRACE_S
         stop_written = False
         cancel_seen = False
         while True:

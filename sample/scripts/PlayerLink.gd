@@ -17,13 +17,15 @@ var _players := {}
 var _remote := {}
 var _timer := 0.0
 var _starting := {}
+var _dir := DIR
 
 
 func _enter_tree() -> void:
 	anonymize = has_flag("--anonymize")
 	file_link = not has_flag("--no-link") and not OS.has_feature("mobile")
+	_dir = shared_dir(DIR)
 	if file_link:
-		DirAccess.make_dir_recursive_absolute(DIR)
+		DirAccess.make_dir_recursive_absolute(_dir)
 	var forced := flag_value("--player-slot")
 	slot = int(forced) if forced != "" else (_claim_slot() if file_link else 1)
 	_publish()
@@ -54,6 +56,11 @@ func flag_value(prefix: String) -> String:
 		if arg.begins_with(prefix + "="):
 			return arg.substr(prefix.length() + 1)
 	return ""
+
+
+func shared_dir(default_dir: String) -> String:
+	var forced := flag_value("--link-dir")
+	return forced if forced != "" else default_dir
 
 
 func can_launch_windows() -> bool:
@@ -310,4 +317,4 @@ static func read_complete_lines(f: FileAccess, offset: int) -> Dictionary:
 
 
 func _file_path(s: int) -> String:
-	return "%s/player_%d.json" % [DIR, s]
+	return "%s/player_%d.json" % [_dir, s]

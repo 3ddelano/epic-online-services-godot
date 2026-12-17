@@ -6,13 +6,18 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 E2E = REPO / "tests" / "e2e"
 SCENARIOS = E2E / "scenarios"
+WALKS = E2E / "walks"
 MANUAL = E2E / "manual.json"
+MISSIONS = REPO / "sample" / "missions" / "catalog.gd"
 HEOS_CASES = REPO / "tests" / "heos_smoke" / "cases.json"
 EOS_GD = REPO / "sample" / "addons" / "epic-online-services-godot" / "eos.gd"
 
+WALK_PREFIX = "walks/"
 PLAYER_KINDS = ("device", "fresh", "epic")
 PLATFORMS = ("linux", "macos", "windows")
 DEFAULT_TIMEOUT_S = 120
+CHAPTER = re.compile(r"^\t\tid = \"(\w+)\", title = \"([^\"]+)\", color", re.MULTILINE)
+MISSION = re.compile(r"^\t\t\t\{id = \"(\w+)\", title = \"([^\"]+)\"(.*)\},?$", re.MULTILINE)
 CONSTANT = re.compile(r"^const\s+([A-Z_]+)\s*(?::\s*[\w\[\], ]+)?\s*:?=\s*", re.MULTILINE)
 FUNCTION = re.compile(r"^func\s+(\w+)\s*\(", re.MULTILINE)
 NAME = re.compile(r"^[a-z][a-z0-9_]*$")
@@ -25,6 +30,7 @@ FIELDS = {
     "LEAVES": list,
     "EXPECTED_ERRORS": list,
     "PLATFORMS": list,
+    "MISSION": str,
 }
 REQUIRED = ("TITLE", "PLAYERS", "COVERS")
 
@@ -44,6 +50,8 @@ class Scenario:
     expected_errors: list = field(default_factory=list)
     platforms: list = field(default_factory=list)
     problems: list = field(default_factory=list)
+    kind: str = "api"
+    mission: str = ""
 
     @property
     def epic_accounts(self):
@@ -69,6 +77,35 @@ class Manual:
     title: str
     reason: str
     covers: list = field(default_factory=list)
+    mission: str = ""
+
+    @property
+    def kind(self):
+        return "walk" if self.mission else "api"
+
+
+@dataclass
+class Mission:
+    id: str
+    title: str
+    chapter: str
+    chapter_title: str
+    needs: str = ""
+    players: int = 1
+
+
+def load_missions(path=MISSIONS):
+    source = path.read_text(encoding="utf-8")
+    chapters = [(match.start(), match.group(1), match.group(2)) for match in CHAPTER.finditer(source)]
+    missions = []
+    for match in MISSION.finditer(source):
+        owner = [chapter for chapter in chapters if chapter[0] < match.start()]
+        if not owner:
+            continue
+        needs = re.search(r"needs = \"(\w+)\"", match.group(3))
+        players = re.search(r"players = (\d+)", match.group(3))
+        missions.append(Mission(match.group(1), match.group(2), owner[-1][1], owner[-1][2], needs.group(1) if needs else "", int(players.group(1)) if players else 1))
+    return missions
 
 
 def literal_end(text, start):
@@ -98,12 +135,13 @@ def read_constants(source):
     return constants, problems
 
 
-def parse_scenario(path, root=SCENARIOS):
+def parse_scenario(path, root=SCENARIOS, kind="api"):
     relative = path.relative_to(root)
     feature = relative.parts[0] if len(relative.parts) == 2 else ""
-    scenario = Scenario(id=relative.with_suffix("").as_posix(), feature=feature, name=path.stem, path=path)
+    prefix = WALK_PREFIX if kind == "walk" else ""
+    scenario = Scenario(id=prefix + relative.with_suffix("").as_posix(), feature=feature, name=path.stem, path=path, kind=kind)
     if len(relative.parts) != 2:
-        scenario.problems.append("scenarios live at tests/e2e/scenarios/<feature>/<name>.gd")
+        scenario.problems.append("walks live at tests/e2e/walks/<chapter>/<name>.gd" if kind == "walk" else "scenarios live at tests/e2e/scenarios/<feature>/<name>.gd")
     for part in relative.with_suffix("").parts:
         if not NAME.match(part):
             scenario.problems.append(f"`{part}` must be lower snake case")
@@ -121,6 +159,11 @@ def parse_scenario(path, root=SCENARIOS):
     scenario.leaves = constants.get("LEAVES", [])
     scenario.expected_errors = constants.get("EXPECTED_ERRORS", [])
     scenario.platforms = constants.get("PLATFORMS", [])
+    scenario.mission = constants.get("MISSION", "")
+    if kind == "walk" and not scenario.mission:
+        scenario.problems.append("const MISSION is missing: a walk names the mission of sample/missions/catalog.gd it walks")
+    if kind != "walk" and scenario.mission:
+        scenario.problems.append("MISSION is only for walks (tests/e2e/walks/)")
     if "TITLE" in constants and not scenario.title.strip():
         scenario.problems.append("TITLE is empty")
     if "PLAYERS" in constants and not scenario.players:
@@ -149,8 +192,11 @@ def parse_scenario(path, root=SCENARIOS):
     return scenario
 
 
-def load_scenarios(root=SCENARIOS):
-    return [parse_scenario(path, root) for path in sorted(root.rglob("*.gd"))]
+def load_scenarios(root=SCENARIOS, walks=WALKS):
+    scenarios = [parse_scenario(path, root) for path in sorted(root.rglob("*.gd"))]
+    if walks is not None and Path(walks).is_dir():
+        scenarios += [parse_scenario(path, walks, "walk") for path in sorted(Path(walks).rglob("*.gd"))]
+    return scenarios
 
 
 def load_manual(path=MANUAL):
@@ -164,7 +210,7 @@ def load_manual(path=MANUAL):
         if missing:
             problems.append(f"{path.name}: entry {index + 1} has no {', '.join(missing)}")
             continue
-        entries.append(Manual(item["feature"], item["title"], item["reason"], list(item.get("covers", []))))
+        entries.append(Manual(item["feature"], item["title"], item["reason"], list(item.get("covers", [])), str(item.get("mission", ""))))
     return entries, problems
 
 
@@ -188,8 +234,40 @@ def eos_methods(path=EOS_GD):
     return sorted(names)
 
 
-def catalog_problems(scenarios, manual, manual_problems, heos, eos):
+def walk_problems(scenarios, manual, missions):
+    problems = []
+    by_id = {mission.id: mission for mission in missions}
+    walked = set()
+    for scenario in scenarios:
+        if scenario.kind != "walk" or not scenario.mission:
+            continue
+        mission = by_id.get(scenario.mission)
+        if mission is None:
+            problems.append(f"{scenario.id}: MISSION names `{scenario.mission}`, which is not in sample/missions/catalog.gd")
+            continue
+        walked.add(mission.id)
+        if scenario.feature != mission.chapter:
+            problems.append(f"{scenario.id}: the mission `{mission.id}` is in the chapter `{mission.chapter}`, so its walk lives in tests/e2e/walks/{mission.chapter}/")
+        if len(scenario.players) > 2:
+            problems.append(f"{scenario.id}: a walk has one or two players (Player 1 and Player 2)")
+    for entry in manual:
+        if not entry.mission:
+            continue
+        if entry.mission not in by_id:
+            problems.append(f"manual.json: `{entry.title}` names the mission `{entry.mission}`, which is not in sample/missions/catalog.gd")
+        elif entry.feature != by_id[entry.mission].chapter:
+            problems.append(f"manual.json: `{entry.title}` names the mission `{entry.mission}`, so its feature is the chapter `{by_id[entry.mission].chapter}`")
+        walked.add(entry.mission)
+    for mission in missions:
+        if mission.id not in walked:
+            problems.append(f"the mission `{mission.id}` has no walk: add tests/e2e/walks/{mission.chapter}/{mission.id}.gd, or an entry with \"mission\": \"{mission.id}\" and a reason in tests/e2e/manual.json")
+    return problems
+
+
+def catalog_problems(scenarios, manual, manual_problems, heos, eos, missions=None):
     problems = list(manual_problems)
+    if missions is not None:
+        problems += walk_problems(scenarios, manual, missions)
     known = set(heos) | set(eos)
     titles = {}
     for scenario in scenarios:
@@ -226,7 +304,8 @@ def coverage(scenarios, manual, heos):
     }
 
 
-def select(scenarios, filters):
+def select(scenarios, filters, kind=""):
+    scenarios = [scenario for scenario in scenarios if not kind or scenario.kind == kind]
     if not filters:
         return list(scenarios)
     chosen = []

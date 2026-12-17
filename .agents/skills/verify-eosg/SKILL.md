@@ -11,6 +11,11 @@ run, autoloads included, and accepts commands over a per-instance file queue. Cl
 presses are injected with `Input.parse_input_event`, so they go through Godot's normal
 hit-testing, focus and signals. Nothing in `sample/` or the plugin is modified.
 
+The commands themselves (find a control, click, type, select, scroll, wait, screenshot) live in
+`harness/ui_driver.gd`. The scripted mission walks of the live suite (`python3 scripts/e2e
+--kind walks`, `tests/e2e/walks/`) call the same driver in process, so run them after changing
+it. Use the walks for regression and this skill for exploring and for evidence.
+
 Run every command from the repo root. Alias for brevity:
 
 ```sh
