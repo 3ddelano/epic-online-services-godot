@@ -286,7 +286,7 @@ func update_async() -> bool:
 
 
 ## Leave the lobby. Returns [code]true[/code] if it worked.[br]
-## On a search result the local player is not a member of, or a lobby that was already left (see [method is_active]), it fails with [code]EOS.Result.InvalidState[/code] without asking EOS, like [method HSession.leave_async]
+## On a search result the local player is not a member of, or a lobby that was already left (see [method is_active]), it fails with [code]EOS.Result.InvalidState[/code] without asking EOS, like [method HSession.leave_async]. When EOS no longer has the lobby, for example because its owner destroyed it at the same moment, the local player is out of it as asked: it returns [code]true[/code] and emits [signal left]
 func leave_async() -> bool:
 	if not HUtil._check_ready(self, "HLobby.leave_async"):
 		return false
@@ -296,7 +296,7 @@ func leave_async() -> bool:
 
 
 ## Destroy the lobby. Only the owner can call this.
-## Returns true if the destroy was successful
+## Returns true if the destroy was successful, or EOS no longer has the lobby
 func destroy_async() -> bool:
 	if not HUtil._check_ready(self, "HLobby.destroy_async"):
 		return false
@@ -389,7 +389,9 @@ func _leave_async(p_always_leave: bool = false) -> EOS.Result:
 	var opts := EOS.Lobby.LeaveLobbyOptions.new()
 	opts.lobby_id = lobby_id
 	var ret: Dictionary = await EOS.Lobby.LobbyInterface.leave_lobby(opts).completed
-	if not EOS.is_success(ret):
+	if ret.result_code == EOS.Result.NotFound:
+		_log.debug("The lobby is already gone, nothing to leave: lobby_id=%s" % lobby_id)
+	elif not EOS.is_success(ret):
 		_log.error("Failed to leave lobby: result_code=%s" % EOS.result_str(ret))
 		if not p_always_leave:
 			return ret.result_code
@@ -410,7 +412,9 @@ func _destroy_async(p_always_leave: bool = false) -> EOS.Result:
 	var opts := EOS.Lobby.DestroyLobbyOptions.new()
 	opts.lobby_id = lobby_id
 	var ret: Dictionary = await EOS.Lobby.LobbyInterface.destroy_lobby(opts).completed
-	if not EOS.is_success(ret):
+	if ret.result_code == EOS.Result.NotFound:
+		_log.debug("The lobby is already gone, nothing to destroy: lobby_id=%s" % lobby_id)
+	elif not EOS.is_success(ret):
 		_log.error("Failed to destroy lobby: result_code=%s" % EOS.result_str(ret))
 		if not p_always_leave:
 			return ret.result_code

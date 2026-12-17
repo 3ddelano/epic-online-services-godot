@@ -200,7 +200,7 @@ if not await HPlatform.initialize_async(init_opts):
 
 #### Deleting a device id or a stored login that isn't there succeeds
 
-Deleting something that isn't there now returns `true`, like `HStorage.delete_async()` for a missing file. See [Results that aren't failures](/docs/topics/error-handling#results-that-arent-failures).
+Deleting something that isn't there now returns `true`, like `HStorage.delete_async()` for a missing file. The same goes for `HLobby.leave_async()`, `HLobby.destroy_async()` and `HMultiplayer.leave_async()` when EOS no longer has the lobby, for example because its owner destroyed it at the same moment: they return `true` and `left` is emitted. See [Results that aren't failures](/docs/topics/error-handling#results-that-arent-failures).
 
 | Before | After |
 | --- | --- |

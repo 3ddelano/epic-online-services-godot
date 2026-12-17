@@ -511,7 +511,7 @@ func leave_async() -> bool
 
 C#: `HLobby.LeaveAsync`
 
-Leave the lobby. Returns `true` if it worked.<br /> On a search result the local player is not a member of, or a lobby that was already left (see [`is_active()`](#is_active)), it fails with `EOS.Result.InvalidState` without asking EOS, like [`HSession.leave_async()`](./hsession.md#leave_async)
+Leave the lobby. Returns `true` if it worked.<br /> On a search result the local player is not a member of, or a lobby that was already left (see [`is_active()`](#is_active)), it fails with `EOS.Result.InvalidState` without asking EOS, like [`HSession.leave_async()`](./hsession.md#leave_async). When EOS no longer has the lobby, for example because its owner destroyed it at the same moment, the local player is out of it as asked: it returns `true` and emits [`left`](#left)
 
 ### destroy_async {#destroy_async}
 
@@ -521,7 +521,7 @@ func destroy_async() -> bool
 
 C#: `HLobby.DestroyAsync`
 
-Destroy the lobby. Only the owner can call this. Returns true if the destroy was successful
+Destroy the lobby. Only the owner can call this. Returns true if the destroy was successful, or EOS no longer has the lobby
 
 ### can_invite {#can_invite}
 
