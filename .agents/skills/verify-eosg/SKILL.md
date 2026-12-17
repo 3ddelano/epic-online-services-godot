@@ -104,9 +104,10 @@ Every session writes to `.verification/eosg/<YYYYmmdd-HHMMSS>/` (gitignored):
 command and harness reply). Look at screenshots with the Read tool; they are the viewport
 exactly as rendered.
 
-Screenshots for a PR, issue or anything else shared: start every instance with
-`--godot-arg=--anonymize`, which shows "Player 1", "Player 2" instead of display names, and
-leave **SDK log** off in the Activity panel (its messages can include names and ids). Look at
+`start` passes `--anonymize` to the sample, which shows "Player 1", "Player 2" instead of
+display names; `start --show-names` turns that off for a check that needs the real names.
+Screenshots for a PR, issue or anything else shared: keep the names hidden and leave
+**SDK log** off in the Activity panel (its messages can include names and ids). Look at
 every shared screenshot before posting it and make sure no client, product, sandbox or
 deployment id, Epic or product user id, or display name is visible.
 
