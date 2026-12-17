@@ -35,6 +35,7 @@ var _body_done: bool = false
 var _finishing: bool = false
 var _note: String = ""
 var _signed_in: bool = false
+var _failure_mark: int = 0
 
 
 #region Setup
@@ -222,6 +223,55 @@ func _mark_open(status: String, detail: String) -> void:
 	step.status = status
 	step.detail = detail
 	print("E2E %s: %s" % [status, detail])
+
+#endregion
+
+
+#region Failure convention
+
+func forget_failures() -> void:
+	_failure_mark = _operation_failures.size()
+
+
+func then_failed(text: String, returned_failure: bool, source: Object, operation: String, expected: EOS.Result) -> bool:
+	_begin("then", text)
+	var step: Dictionary = _steps.back()
+	var reports: Array = _operation_failures.slice(_failure_mark)
+	_failure_mark = _operation_failures.size()
+	var report := "%s: %s" % [operation, EOS.result_str(expected)]
+	step.expected = "a failure value, last_result %s, operation_failed once as %s" % [EOS.result_str(expected), report]
+	step.actual = "%s, last_result %s, operation_failed %s" % ["a failure value" if returned_failure else "a success value", result_of(source), str(reports)]
+	var same: bool = returned_failure and source.get(&"last_result") == expected and reports == [report]
+	if not same:
+		_mark_open(FAILED, "")
+	return same
+
+
+func then_quiet(text: String, condition: bool, source: Object, expected: EOS.Result) -> bool:
+	_begin("then", text)
+	var step: Dictionary = _steps.back()
+	var reports: Array = _operation_failures.slice(_failure_mark)
+	_failure_mark = _operation_failures.size()
+	step.expected = "the documented value, last_result %s, no operation_failed" % EOS.result_str(expected)
+	step.actual = "%s, last_result %s, operation_failed %s" % ["the documented value" if condition else "another value", result_of(source), str(reports)]
+	var same: bool = condition and source.get(&"last_result") == expected and reports.is_empty()
+	if not same:
+		_mark_open(FAILED, "")
+	return same
+
+
+func known_issue(issue: int, text: String, works: bool) -> bool:
+	_begin("then", "%s (known issue #%d: this is what should happen, and does not yet)" % [text, issue])
+	var step: Dictionary = _steps.back()
+	step.expected = "still wrong, as issue #%d says" % issue
+	step.actual = "works" if works else "still wrong"
+	if works:
+		_mark_open(FAILED, "issue #%d no longer shows: replace this known_issue with a normal check" % issue)
+	return works
+
+
+func own_log() -> String:
+	return FileAccess.get_file_as_string(_result_path.get_base_dir().path_join("godot.log"))
 
 #endregion
 

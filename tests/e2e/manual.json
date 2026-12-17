@@ -23,6 +23,36 @@
       "title": "A player buys an offer through the checkout overlay",
       "reason": "the purchase is confirmed in the Epic overlay, which a headless run cannot show",
       "covers": ["HEcom.checkout_async"]
+    },
+    {
+      "feature": "auth",
+      "title": "A game started by the Epic Games Launcher signs the player in with login_launcher_async",
+      "reason": "the launcher passes the exchange code on the command line of a game installed through it",
+      "covers": ["HAuth.login_launcher_async"]
+    },
+    {
+      "feature": "auth",
+      "title": "A player on a console finishes a device code login shown through pin_grant_requested on another device",
+      "reason": "a person has to enter the code on Epic's site",
+      "covers": ["HAuth.login_async", "HAuth.cancel_login_async"]
+    },
+    {
+      "feature": "auth",
+      "title": "A player stays signed in for more than an hour and the SDK's expiry notification refreshes the login",
+      "reason": "the SDK sends the notification about an hour after the login; auth/login_refresh emits it by hand instead",
+      "covers": []
+    },
+    {
+      "feature": "overlay",
+      "title": "A player with an Epic account opens the friends list in the Epic overlay on Windows and the game gets overlay_visibility_changed",
+      "reason": "the overlay draws into a game window on Windows, which a headless run does not have",
+      "covers": ["HUI.show_friends_async", "HUI.hide_friends_async", "HUI.is_friends_visible", "HUI.is_overlay_visible", "HUI.is_exclusive_input", "HUI.set_toggle_friends_key", "HUI.set_notification_location"]
+    },
+    {
+      "feature": "anticheat",
+      "title": "A protected game started through the Easy Anti-Cheat bootstrapper begins an anti-cheat session with a peer",
+      "reason": "the SDK gives out the anti-cheat client only to a game started by the bootstrapper with the product's anti-cheat module",
+      "covers": ["HPlatform.is_anticheat_client_available"]
     }
   ]
 }
