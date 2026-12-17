@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail when a heos script declares a variable, loop variable, parameter, signal argument or function return without a static type."""
+"""Fail when a heos script or an end-to-end scenario declares a variable, loop variable, parameter, signal argument or function return without a static type."""
 
 import argparse
 import re
@@ -9,6 +9,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 ADDON = REPO / "sample" / "addons" / "epic-online-services-godot"
 DEFAULT_FILES = sorted((ADDON / "heos").glob("*.gd")) + [ADDON / "runtime.gd", ADDON / "plugin.gd", ADDON / "object_string.gd", ADDON / "local_user.gd"]
+DEFAULT_FILES += sorted((REPO / "tests" / "e2e").rglob("*.gd"))
 
 STRING = re.compile(r'"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'')
 COMMENT = re.compile(r"#[^\n]*")
@@ -78,7 +79,7 @@ def display(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("files", nargs="*", type=Path, help="GDScript files to check (default: the heos scripts, runtime.gd and plugin.gd)")
+    parser.add_argument("files", nargs="*", type=Path, help="GDScript files to check (default: the heos scripts, runtime.gd, plugin.gd and tests/e2e)")
     args = parser.parse_args()
     count = 0
     for path in args.files or DEFAULT_FILES:

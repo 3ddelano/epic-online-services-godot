@@ -1,0 +1,28 @@
+{
+  "manual": [
+    {
+      "feature": "auth",
+      "title": "A player signs in through the Epic Account Portal in a browser",
+      "reason": "a person has to finish the login in the browser",
+      "covers": ["HAuth.login_account_portal_async", "HAuth.login_persistent_auth_async", "HAuth.delete_persistent_auth_async"]
+    },
+    {
+      "feature": "friends",
+      "title": "A player sends a friend request to an account that is not a friend yet and the other accepts it",
+      "reason": "accepting is confirmed in the Epic overlay or launcher, and the request changes the real accounts for good",
+      "covers": ["HFriends.send_invite_async", "HFriends.accept_invite_async", "HFriends.reject_invite_async"]
+    },
+    {
+      "feature": "voice",
+      "title": "Two players in a lobby with a voice room hear each other",
+      "reason": "needs a microphone, speakers and someone listening",
+      "covers": []
+    },
+    {
+      "feature": "store",
+      "title": "A player buys an offer through the checkout overlay",
+      "reason": "the purchase is confirmed in the Epic overlay, which a headless run cannot show",
+      "covers": ["HEcom.checkout_async"]
+    }
+  ]
+}
