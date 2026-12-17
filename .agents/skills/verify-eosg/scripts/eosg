@@ -547,7 +547,10 @@ def cmd_start(a) -> int:
     user_args = [f"--eosg-verify-dir={d}", f"--screenpos={screenpos}"]
     if a.devuser:
         user_args.append(f"--devuser={a.devuser}")
-    argv = [godot, "--path", str(SAMPLE), "--script", str(HARNESS), *a.godot_arg, "--", *user_args]
+    engine_args = list(a.godot_arg)
+    if not a.show_names and "--anonymize" not in engine_args:
+        engine_args.append("--anonymize")
+    argv = [godot, "--path", str(SAMPLE), "--script", str(HARNESS), *engine_args, "--", *user_args]
     env = ensure_display()
     with open(log, "w") as f:
         detach = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if HOST_OS == "windows" else {"start_new_session": True}
@@ -836,6 +839,7 @@ def build_parser() -> Parser:
     s.add_argument("--timeout", type=float, help="ready timeout seconds (default 60, 90 with --devuser)")
     s.add_argument("--no-build", action="store_true", help="do not rebuild a stale plugin library")
     s.add_argument("--godot-arg", action="append", default=[], metavar="ARG", help="extra engine arg, repeatable")
+    s.add_argument("--show-names", action="store_true", help="show real display names (default: --anonymize, Player 1 and Player 2)")
     s.set_defaults(fn=cmd_start)
 
     s = sub.add_parser("snapshot", help="visible interactive/text nodes with refs")
