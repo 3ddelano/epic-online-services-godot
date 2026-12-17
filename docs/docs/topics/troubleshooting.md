@@ -55,6 +55,7 @@ godot --headless --path <project> --import || godot --headless --path <project> 
 On Godot 4.2, closing a game takes longer the more of its scripts name `EOS` in code, such as `EOS.is_success(result)` or `EOS.Lobby.LobbyInterface`. On our test machine it was about 0.1 seconds per script, so 16 seconds for a game with 200 such scripts, and the process uses a full CPU core until it exits. When Godot 4.2 frees the scripts at exit, it collects what every loaded script depends on once per script, and a script that names `EOS` depends on all of its more than 500 inner classes. Godot 4.3 and newer skip this step when the game closes.
 
 - Use Godot 4.3 or newer if you can.
+- On the 4.2 line, use 4.2.2. On Godot 4.2.0 a game with only the plugin enabled took about 12 seconds to close on a Mac, where 4.2.2 took under a second.
 - On Godot 4.2, keep the low-level `EOS.*` calls in a few scripts. Calls on the `H*` autoloads, such as `HAuth.is_logged_in()`, don't add to it.
 
 ## The native library doesn't load
