@@ -40,7 +40,9 @@ func player() -> void:
 	if await then_eventually("get_user_scores_async returns one score", has_score, 60.0, "leaderboards are recalculated in the background"):
 		var score: HLeaderboardUserScore = scores.list[0]
 		then("it is the player's, on that leaderboard and stat", score.product_user_id == HAuth.product_user_id and score.leaderboard_id == scored.leaderboard_id and score.stat_name.to_lower() == stat_name.to_lower())
-		then("the score is positive and at most the stat's value", score.score > 0 and score.score <= value.now, "%d of %d" % [score.score, value.now])
+		var stat_caught_up := func() -> bool: return await has_value.call() and value.now >= score.score
+		await then_eventually("the score is at most the stat's value, once the stat read has caught up with the ingest", stat_caught_up, 30.0)
+		then("the score is positive", score.score > 0, str(score.score))
 	var own: Array[HLeaderboardUserScore] = await HLeaderboards.get_user_scores_async(scored.leaderboard_id, PackedStringArray([HAuth.product_user_id]))
 	then("passing the player's own id returns the same score", own.size() == 1, result_of(HLeaderboards))
 
