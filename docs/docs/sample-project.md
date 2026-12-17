@@ -4,7 +4,7 @@ The sample project is made with Godot 4.7 and needs Godot 4.7 or newer, even tho
 
 To run the sample project which showcases most of the EOS features, follow these steps:
 
-1. Get the repo at the version of the plugin you use. For a release, check out its tag (for example `git checkout 3.0.0`, or download the source from the [release page](https://github.com/3ddelano/epic-online-services-godot/releases)). The `main` branch, which these docs follow, tracks the next release, and its sample uses API that the released plugin doesn't have.
+1. Get the repo at the version of the plugin you use. For a release, check out its tag (for example `git checkout 3.1.0`, or download the source from the [release page](https://github.com/3ddelano/epic-online-services-godot/releases)). The `main` branch, which these docs follow, tracks the next release, and its sample uses API that the released plugin doesn't have.
 
 2. Add the plugin binaries, which are not in git:
    - On a release tag, download the same release and replace the `sample/addons/epic-online-services-godot` folder with the one from the release (it includes the built libraries). See [Installation](/docs/installation).

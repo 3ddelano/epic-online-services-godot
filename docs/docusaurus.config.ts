@@ -2,6 +2,7 @@ import { themes as prismThemes } from "prism-react-renderer";
 import type { Config } from "@docusaurus/types";
 import type * as Preset from "@docusaurus/preset-classic";
 import {
+  IS_UNRELEASED,
   RELEASE_NOTICE,
   RELEASE_NOTICE_LINK,
   RELEASED_DOCS_URL,
@@ -56,13 +57,15 @@ const config: Config = {
   ],
 
   themeConfig: {
-    announcementBar: {
-      id: "unreleased-docs",
-      content: `${RELEASE_NOTICE} <a href="${RELEASED_DOCS_URL}" target="_blank" rel="noopener noreferrer">${RELEASE_NOTICE_LINK}</a>.`,
-      backgroundColor: "#172554",
-      textColor: "#e5e7eb",
-      isCloseable: false,
-    },
+    ...(IS_UNRELEASED && {
+      announcementBar: {
+        id: "unreleased-docs",
+        content: `${RELEASE_NOTICE} <a href="${RELEASED_DOCS_URL}" target="_blank" rel="noopener noreferrer">${RELEASE_NOTICE_LINK}</a>.`,
+        backgroundColor: "#172554",
+        textColor: "#e5e7eb",
+        isCloseable: false,
+      },
+    }),
     colorMode: {
       defaultMode: "dark",
       disableSwitch: true,
