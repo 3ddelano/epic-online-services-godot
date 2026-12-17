@@ -260,9 +260,23 @@ func then_quiet(text: String, condition: bool, source: Object, expected: EOS.Res
 	return same
 
 
-func known_issue(issue: int, text: String, works: bool) -> bool:
+func then_no_failures(text: String) -> bool:
+	_begin("then", text)
+	var step: Dictionary = _steps.back()
+	var reports: Array = _operation_failures.slice(_failure_mark)
+	_failure_mark = _operation_failures.size()
+	step.expected = "no operation_failed"
+	step.actual = "operation_failed %s" % str(reports)
+	if not reports.is_empty():
+		_mark_open(FAILED, "")
+	return reports.is_empty()
+
+
+func known_issue(issue: int, text: String, works: bool, detail: String = "") -> bool:
 	_begin("then", "%s (known issue #%d: this is what should happen, and does not yet)" % [text, issue])
 	var step: Dictionary = _steps.back()
+	step.issue = issue
+	step.detail = detail
 	step.expected = "still wrong, as issue #%d says" % issue
 	step.actual = "works" if works else "still wrong"
 	if works:
@@ -302,6 +316,10 @@ func publish(key: String, value: Variant = true) -> void:
 	file.store_string(JSON.stringify({"value": value}))
 	file.close()
 	DirAccess.rename_absolute(path + ".tmp", path)
+
+
+func published(key: String) -> bool:
+	return FileAccess.file_exists(_shared_dir.path_join(key + ".json"))
 
 
 func receive(key: String, timeout_s: float = 60.0) -> Variant:

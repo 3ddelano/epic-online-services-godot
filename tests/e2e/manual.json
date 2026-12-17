@@ -53,6 +53,24 @@
       "title": "A protected game started through the Easy Anti-Cheat bootstrapper begins an anti-cheat session with a peer",
       "reason": "the SDK gives out the anti-cheat client only to a game started by the bootstrapper with the product's anti-cheat module",
       "covers": ["HPlatform.is_anticheat_client_available"]
+    },
+    {
+      "feature": "overlay",
+      "title": "A player accepts a lobby or session invite in the Epic overlay, or clicks Join on a friend, and the game gets join_requested or join_game_requested",
+      "reason": "the overlay runs only on Windows with the Epic Games Launcher, and a person has to click in it",
+      "covers": []
+    },
+    {
+      "feature": "lobbies",
+      "title": "A player who loses the connection to a lobby gets left with DISCONNECTED and can join again",
+      "reason": "the network of one player has to be cut for about a minute while the others stay online",
+      "covers": []
+    },
+    {
+      "feature": "multiplayer",
+      "title": "A join waits for a host whose app was in the background and fails with NoConnection when the host is not back in time",
+      "reason": "needs a phone or a suspended host process that stays in its lobby without a connection",
+      "covers": []
     }
   ]
 }
