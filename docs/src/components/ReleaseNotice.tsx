@@ -1,10 +1,14 @@
 import {
+  IS_UNRELEASED,
   RELEASE_NOTICE,
   RELEASE_NOTICE_LINK,
   RELEASED_DOCS_URL,
 } from "../release";
 
 export function ReleaseNotice() {
+  if (!IS_UNRELEASED) {
+    return null;
+  }
   return (
     <div className="bg-blue-600/15 border-b border-blue-400/20 px-6 py-2.5 text-center text-sm text-gray-200">
       {RELEASE_NOTICE}{" "}
