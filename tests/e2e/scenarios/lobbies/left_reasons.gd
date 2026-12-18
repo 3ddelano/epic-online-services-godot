@@ -2,7 +2,7 @@ extends "../../scenario.gd"
 
 const TITLE := "A lobby emits left once with the reason when its member leaves, its owner destroys it or the player logs out, and is unusable afterwards"
 const PLAYERS := {"owner": "device", "member": "device"}
-const COVERS := ["HLobby.leave_async", "HLobby.destroy_async", "HLobby.is_active", "HLobby.update_async", "HLobby.invite_async", "HLobby.set_current_member_attribute", "HLobbies.get_joined_lobbies", "HLobbies.get_lobby", "HLobbyMember.kick_async", "HLobbyMember.promote_async", "HLobbyMember.get_lobby", "HAuth.logout_async"]
+const COVERS := ["HLobby.leave_async", "HLobby.destroy_async", "HLobby.is_active", "HLobby.update_async", "HLobby.invite_async", "HLobby.set_current_member_attribute", "HLobby.remove_current_member_attribute", "HLobbies.get_joined_lobbies", "HLobbies.get_lobby", "HLobbyMember.kick_async", "HLobbyMember.promote_async", "HLobbyMember.get_lobby", "HAuth.logout_async"]
 
 var _reasons: Dictionary = {}
 
@@ -76,7 +76,8 @@ func member() -> void:
 	then_failed("leave_async fails with InvalidState", not await first.leave_async(), first, "HLobby.leave_async", EOS.Result.InvalidState)
 	then_failed("update_async fails with InvalidState", not await first.update_async(), first, "HLobby.update_async", EOS.Result.InvalidState)
 	then_failed("invite_async fails with InvalidState", not await first.invite_async(HAuth.product_user_id), first, "HLobby.invite_async", EOS.Result.InvalidState)
-	known_issue(707, "set_current_member_attribute fails with InvalidState", not first.set_current_member_attribute("e2e_ready", true) and first.last_result == EOS.Result.InvalidState)
+	then_failed("set_current_member_attribute fails with InvalidState", not first.set_current_member_attribute("e2e_ready", true), first, "HLobby.set_current_member_attribute", EOS.Result.InvalidState)
+	then_failed("remove_current_member_attribute fails with InvalidState", not first.remove_current_member_attribute("e2e_ready"), first, "HLobby.remove_current_member_attribute", EOS.Result.InvalidState)
 	then_failed("promoting a member it still holds fails with InvalidState", first_owner != null and not await first_owner.promote_async(), first_owner, "HLobbyMember.promote_async", EOS.Result.InvalidState)
 
 	given("the owner destroyed the second lobby")
