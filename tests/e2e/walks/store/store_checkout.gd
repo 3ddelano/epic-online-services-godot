@@ -15,7 +15,9 @@ func player() -> void:
 		return
 	var picker: OptionButton = control("offers", "Offer to buy")
 	if queried == STEP_FAILED:
-		then_step_says("the step says the query failed and that the product needs store offers", "offers", "This product needs store offers set up in the Developer Portal")
+		then_step_says("the offers step points to the store setup in the Developer Portal", "offers", "Developer Portal")
+		then_step_says("it says to check the client policy", "offers", "client policy allows Ecom")
+		then("it does not promise access to entitlements", "can still read entitlements" not in step_detail("offers"))
 		then_equal("the checkout step is skipped", step_state("checkout"), STEP_SKIPPED)
 	elif picker.item_count == 0:
 		then_step_says("the step says there is nothing to buy", "offers", "No offers for this product")
@@ -32,8 +34,9 @@ func player() -> void:
 	var owned: int = await settled("entitlements", 60.0)
 	if owned < 0:
 		return
-	if owned == STEP_FAILED and queried == STEP_FAILED and "AccessDenied" in step_detail("entitlements"):
-		known_issue(716, "the step says what a product without a store has to set up in the Developer Portal", "Developer Portal" in step_detail("entitlements"), step_detail("entitlements"))
+	if owned == STEP_FAILED and ("AccessDenied" in step_detail("entitlements") or "NotConfigured" in step_detail("entitlements")):
+		then_step_says("the entitlements step points to the store setup in the Developer Portal", "entitlements", "Developer Portal")
+		then_step_says("it says to check the client policy", "entitlements", "client policy allows Ecom")
 		return
 	await then_step_done("the step counts what the account owns", "entitlements", 5.0)
 	then_step_says("it says how many entitlements", "entitlements", "This account owns ")
