@@ -65,19 +65,26 @@ func _exchange(lobby: HLobby, other_id: String, other: String) -> void:
 	var limit: int = HLobby.RTC_DATA_MAX_SIZE_BYTES
 	var value := {"from": role, "run": tag, "numbers": [1, 2.5, true]}
 	var theirs := {"from": other, "run": tag, "numbers": [1, 2.5, true]}
+	when("%s first sends a value as the data channel opens" % role)
+	var deadline := Time.get_ticks_msec() + 5000
+	while not lobby.rtc_send_data(value):
+		if not then_failed("only UnexpectedError is retryable during startup", true, lobby, "HLobby.rtc_send_data", EOS.Result.UnexpectedError):
+			return
+		if not check(Time.get_ticks_msec() < deadline, "the channel did not accept a send within five seconds"):
+			return
+		await sleep(0.2)
+	then_quiet("the first accepted message reports Success", true, lobby, EOS.Result.Success)
+
 	when("%s sends %s a value and raw messages of 1 and %d bytes, repeated until they arrive since the channel is unreliable" % [role, other, limit])
-	var sends := {"worked": 0, "failed": 0, "other_failures": []}
+	var failures: Array[String] = []
 	var all_arrived := func() -> bool:
-		for sent: bool in [lobby.rtc_send_data(value), lobby.rtc_send_data_raw(_pattern(1)), lobby.rtc_send_data_raw(_pattern(limit))]:
-			if sent:
-				sends.worked += 1
-			else:
-				sends.failed += 1
-				if lobby.last_result != EOS.Result.UnexpectedError:
-					sends.other_failures.append(result_of(lobby))
+		if not lobby.rtc_send_data(value):
+			failures.append(result_of(lobby))
+		for size: int in [1, limit]:
+			if not lobby.rtc_send_data_raw(_pattern(size)):
+				failures.append(result_of(lobby))
 		return theirs in _values and _sizes.get(1, false) and _sizes.get(limit, false)
 	await then_eventually("%s receives the value and both raw messages from %s unchanged" % [role, other], all_arrived, 40.0)
-	then("the sends returned true, or now and then false with UnexpectedError right after joining (issue #712)", sends.worked >= 3 and sends.other_failures.is_empty(), "%d worked, %d failed, %s" % [sends.worked, sends.failed, str(sends.other_failures)])
 	then("each message came with the sender's product user id", _senders.keys() == [other_id], "%d senders" % _senders.size())
 	publish(role + "_received")
 	var other_has_them := func() -> bool:
@@ -86,7 +93,8 @@ func _exchange(lobby: HLobby, other_id: String, other: String) -> void:
 		all_arrived.call()
 		return false
 	await then_eventually("%s keeps sending until %s has them too" % [role, other], other_has_them, 40.0)
-	forget_failures()
+	then("every send after the channel opened returned true", failures.is_empty(), str(failures))
+	then_no_failures("no send reported a failure after the channel opened")
 
 
 func _in_room(lobby: HLobby, product_user_id: String) -> bool:

@@ -89,7 +89,7 @@ var attributes: Array[Dictionary] = []
 var rtc_room_enabled: bool
 ## Read-only. The name of the lobby's voice chat room, empty when it has none
 var rtc_room_name: String
-## Read-only. Whether the local user is connected to the lobby's voice chat room
+## Read-only. Whether the local user is connected to the lobby's voice chat room. The data channel can take longer to open. See [method rtc_send_data].
 var rtc_room_connected: bool
 
 ## Read-only. Whether players can join the lobby with [method HLobbies.join_by_id_async]. EOS reports [code]true[/code] for every lobby that isn't [code]InviteOnly[/code], whatever [code]allow_join_by_id[/code] it was created with.
@@ -345,6 +345,7 @@ func invite_async(product_user_id: String) -> bool:
 
 
 ## Send data as a Variant to all users in the lobby's RTC data channel.
+## Just after joining, the data channel can still be opening even when [member rtc_room_connected] is [code]true[/code]. If the first send returns [code]false[/code] with [constant EOS.UnexpectedError], wait briefly and retry with a time limit.
 ## The value is encoded with [method @GlobalScope.var_to_bytes], which adds a few bytes and does not encode objects, and the encoded message can have at most [constant RTC_DATA_MAX_SIZE_BYTES] bytes: a larger one fails with [constant EOS.InvalidParameters] and is not sent.
 ## Use [method rtc_send_data_raw] to encode the data yourself.
 func rtc_send_data(data: Variant) -> bool:
@@ -352,6 +353,7 @@ func rtc_send_data(data: Variant) -> bool:
 
 
 ## Send raw bytes as PackedByteArray to all users in the lobby's RTC data channel.
+## Like [method rtc_send_data], the first send can fail with [constant EOS.UnexpectedError] while the data channel opens. Wait briefly and retry with a time limit.
 ## [param data] can have at most [constant RTC_DATA_MAX_SIZE_BYTES] bytes: a larger message fails with [constant EOS.InvalidParameters] and is not sent.
 func rtc_send_data_raw(data: PackedByteArray) -> bool:
 	return _rtc_send_data("HLobby.rtc_send_data_raw", data)
@@ -619,6 +621,8 @@ func _apply_attribute_changes(lobby_mod: EOSGLobbyModification, current: Array[D
 func _rtc_send_data(operation: String, data: PackedByteArray) -> bool:
 	if not HUtil._check_ready(self, operation):
 		return false
+	if lobby_id == "":
+		return HUtil._report_result(self, operation, EOS.Result.NotFound)
 	if data.size() > RTC_DATA_MAX_SIZE_BYTES:
 		return HUtil._report_problem(self, operation, EOS.Result.InvalidParameters, "the message has %d bytes, and one of more than %d bytes never arrives" % [data.size(), RTC_DATA_MAX_SIZE_BYTES])
 	var opts := EOS.RTCData.SendDataOptions.new()
