@@ -313,6 +313,7 @@ func _can_start(operation: String) -> bool:
 
 
 func _finish_start(success: bool, is_join: bool) -> void:
+	var start_result: EOS.Result = last_result
 	_starting = false
 	_cancelled = false
 	_cancel_requested = false
@@ -326,6 +327,7 @@ func _finish_start(success: bool, is_join: bool) -> void:
 	if success:
 		_emit_held_peer_joined()
 	_start_finished.emit()
+	last_result = start_result
 
 
 func _emit_held_peer_joined() -> void:
