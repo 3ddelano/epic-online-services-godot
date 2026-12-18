@@ -379,6 +379,8 @@ func _refresh_active(log_missing: bool = true) -> EOS.Result:
 	for product_user_id: String in active.get_all_registered_players():
 		if product_user_id != "":
 			registered_players.append(product_user_id)
+	if is_owner():
+		open_slots = maxi(0, max_players - registered_players.size())
 	return EOS.Result.Success
 
 
