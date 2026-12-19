@@ -39,7 +39,7 @@ signal friends_updated(epic_account_id: String, previous_status: EOS.Friends.Fri
 
 C#: `HFriends.FriendsUpdated`
 
-Emitted when the local user's friend list changes: a friend request is sent or received, accepted or rejected, or a friend is removed.<br /> `epic_account_id` is the other user. `previous_status` and `current_status` tell what changed, for example `EOS.Friends.FriendsStatus.InviteReceived` for a new friend request, or `Friends` to `NotFriends` for a removed friend.<br /> [`friends`](#friends) is already updated when it is emitted
+Emitted when the local user's friend list changes: a friend request is sent or received, accepted or rejected, or a friend is removed.<br /> `epic_account_id` is the other user. `previous_status` and `current_status` tell what changed, for example `EOS.Friends.FriendsStatus.InviteReceived` for a new friend request, or `Friends` to `NotFriends` for a removed friend.<br /> [`friends`](#friends) is already updated when it is emitted.<br /> Within a few seconds of a login, EOS sometimes reports a friend as removed and, about half a second later, as a friend again. This is emitted for both changes, so wait a moment before acting on a removal, for example before taking the friend off the screen
 
 ## Property descriptions
 
@@ -73,7 +73,7 @@ func get_friends_async() -> Array[HUserInfo]
 
 C#: `HFriends.GetFriendsAsync`
 
-Returns the user's friends as an `Array` of [`HUserInfo`](./huserinfo.md), in the SDK's friend order, and stores it in [`friends`](#friends). Returns an empty `Array` on failure.<br /> The list also has the friend requests the user sent or received: [`HUserInfo.friend_status`](./huserinfo.md#friend_status) is `Friends` for a friend, and `InviteSent` or `InviteReceived` for a request. [`HUserInfo.is_friend()`](./huserinfo.md#is_friend) checks for a friend.<br /> The user info of all friends is queried at the same time. A friend whose user info can't be queried is left out.
+Returns the user's friends as an `Array` of [`HUserInfo`](./huserinfo.md), in the SDK's friend order, and stores it in [`friends`](#friends). Returns an empty `Array` on failure.<br /> The list also has the friend requests the user sent or received: [`HUserInfo.friend_status`](./huserinfo.md#friend_status) is `Friends` for a friend, and `InviteSent` or `InviteReceived` for a request. [`HUserInfo.is_friend()`](./huserinfo.md#is_friend) checks for a friend.<br /> The user info of all friends is queried at the same time. A friend whose user info can't be queried is left out.<br /> A list read while EOS reports a friend as removed for a moment after a login (see [`friends_updated`](#friends_updated)) doesn't have that friend, and [`friends_updated`](#friends_updated) is emitted when the friend is back.
 
 ### send_invite_async {#send_invite_async}
 
