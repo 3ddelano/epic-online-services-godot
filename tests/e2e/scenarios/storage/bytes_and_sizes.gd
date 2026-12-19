@@ -3,7 +3,6 @@ extends "../../scenario.gd"
 const TITLE := "A player saves raw bytes, an empty file and a file of several chunks, with transfer progress"
 const PLAYERS := {"player": "device"}
 const COVERS := ["HStorage.save_bytes_async", "HStorage.load_bytes_async", "HStorage.load_async", "HStorage.get_file_async", "HStorage.list_async", "HStorage.exists_async", "HStorage.delete_async", "HStorageFile.from_metadata"]
-const EXPECTED_ERRORS := ["Condition \"len < 4\" is true. Returning: ERR_INVALID_DATA"]
 const LARGE_BYTES := 1000000
 
 
@@ -27,8 +26,20 @@ func player() -> void:
 	when("the player loads those bytes as a value")
 	forget_failures()
 	then_failed("load_async returns null with PlayerDataStorageDataInvalid", await HStorage.load_async(small_name) == null, HStorage, "HStorage.load_async", EOS.Result.PlayerDataStorageDataInvalid)
+
+	when("the player saves a text file that starts with #, which is also the first byte of a value type, and loads it as a value")
+	if not then_done("save_bytes_async returns true", await HStorage.save_bytes_async(small_name, "# Notes\nNot a saved value.\n".to_utf8_buffer()), HStorage):
+		return
+	then_failed("load_async returns null with PlayerDataStorageDataInvalid", await HStorage.load_async(small_name) == null, HStorage, "HStorage.load_async", EOS.Result.PlayerDataStorageDataInvalid)
+
+	when("the player saves a saved String with one byte broken in its text, and loads it as a value")
+	var broken := var_to_bytes("a saved string")
+	broken[8] = 0xFF
+	if not then_done("save_bytes_async returns true", await HStorage.save_bytes_async(small_name, broken), HStorage):
+		return
+	then_failed("load_async returns null with PlayerDataStorageDataInvalid", await HStorage.load_async(small_name) == null, HStorage, "HStorage.load_async", EOS.Result.PlayerDataStorageDataInvalid)
 	await sleep(0.3)
-	known_issue(708, "load_async prints no engine error for bytes that are not a saved value", not own_log().contains("Returning: ERR_INVALID_DATA"))
+	then("load_async printed no engine error for any of the three files", not own_log().contains("ERROR:"))
 
 	when("the player saves an empty file")
 	then_done("save_bytes_async returns true", await HStorage.save_bytes_async(empty_name, PackedByteArray()), HStorage)

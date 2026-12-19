@@ -583,6 +583,7 @@ class heos/hui.gd extends Node
 class local_user.gd extends RefCounted
 class object_string.gd extends RefCounted
 class plugin.gd extends EditorPlugin
+class var_bytes.gd extends RefCounted
 const EOS.Achievements.UNLOCK_TIME_UNDEFINED: int = -1
 const EOS.Connect.CONNECT_TIME_UNDEFINED: int = -1
 const EOS.Leaderboards.LEADERBOARD_TIME_UNDEFINED: int = -1
@@ -2846,6 +2847,8 @@ static func IEOS.tick() -> void
 static func local_user.gd.epic_account_id() -> String
 static func local_user.gd.product_user_id() -> String
 static func object_string.gd.describe(object: Object, type_name: String, hidden: PackedStringArray = null) -> String
+static func var_bytes.gd.is_value(bytes: PackedByteArray, max_depth: int) -> bool
+static func var_bytes.gd.knows_format() -> bool
 var EOS.Achievements.CopyAchievementDefinitionV2ByAchievementIdOptions.achievement_id: String
 var EOS.Achievements.CopyAchievementDefinitionV2ByIndexOptions.achievement_index: int
 var EOS.Achievements.CopyAllPlayerAchievementsOptions.local_user_id: String

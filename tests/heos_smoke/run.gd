@@ -56,6 +56,7 @@ func _run() -> void:
 		for case: Dictionary in cases:
 			await _run_case(phase, case, manual)
 	_check_printing(cases)
+	_check_var_bytes()
 	_emit("done", "", "", "")
 	quit()
 
@@ -76,6 +77,65 @@ func _check_printing(cases: Array) -> void:
 		if has_fields:
 			var text := str(object)
 			_emit("print", "", entry["class"], "prints as %s, add _to_string() with object_string.gd" % text if text.begins_with("<") else "")
+
+
+func _check_var_bytes() -> void:
+	var var_bytes: GDScript = load("res://addons/epic-online-services-godot/var_bytes.gd")
+	_emit("begin", "var_bytes", "knows_format", "")
+	_emit("end", "var_bytes", "knows_format", "" if var_bytes.knows_format() else "knows_format() is false on this Godot version, so HStorage.load_async() can't check a file before decoding it")
+	var samples := _var_bytes_samples()
+	for index: int in samples.size():
+		var name := "%s#%d" % [type_string(typeof(samples[index])), index]
+		var bytes := var_to_bytes(samples[index])
+		_emit("begin", "var_bytes", name, "")
+		var problem := "" if var_bytes.is_value(bytes, 64) else "is_value() turns down %s" % var_to_str(samples[index]).left(60).c_escape()
+		for broken: PackedByteArray in _broken_copies(bytes):
+			if var_bytes.is_value(broken, 64):
+				bytes_to_var(broken)
+		_emit("end", "var_bytes", name, problem)
+	_emit("begin", "var_bytes", "not_values", "")
+	var accepted: PackedStringArray = []
+	for bytes: PackedByteArray in [PackedByteArray(), PackedByteArray([1, 2, 3, 4, 5, 6, 7]), "# Heading\n".to_utf8_buffer(), " text".to_utf8_buffer(), PackedByteArray([28, 0, 0, 0, 255, 255, 255, 127]), PackedByteArray([24, 0, 0, 0, 0, 0, 0, 0]), var_to_bytes([[1]]).slice(0, 12)]:
+		if var_bytes.is_value(bytes, 64):
+			accepted.append(bytes.hex_encode())
+	var deep: Variant = 1
+	for level: int in 65:
+		deep = [deep]
+	if var_bytes.is_value(var_to_bytes(deep), 64):
+		accepted.append("an Array nested 65 levels deep")
+	_emit("end", "var_bytes", "not_values", "" if accepted.is_empty() else "is_value() accepts " + ", ".join(accepted))
+
+
+func _var_bytes_samples() -> Array:
+	var samples: Array = [null, true, -7, 1 << 40, 0.1, 1.5, "", "abc", "héllo wörld 日本 🎮", "x".repeat(100), "é".repeat(5000), &"name", NodePath("/root/a:b:c"),
+		Vector2(1, 2), Vector2i(1, 2), Rect2(1, 2, 3, 4), Rect2i(1, 2, 3, 4), Vector3(1, 2, 3), Vector3i(1, 2, 3), Transform2D(0.5, Vector2(1, 2)), Vector4(1, 2, 3, 4), Vector4i(1, 2, 3, 4), Plane(0, 1, 0, 2), Quaternion(0, 0, 0, 1), AABB(Vector3.ONE, Vector3.ONE), Basis(), Transform3D(), Projection(), Color(0.1, 0.2, 0.3), RID(), Callable(), Signal(),
+		PackedByteArray([1, 2, 3, 4, 5]), PackedInt32Array([1, -2]), PackedInt64Array([1 << 40]), PackedFloat32Array([1.5]), PackedFloat64Array([0.1]), PackedStringArray(["", "a", "abcd", "é"]), PackedVector2Array([Vector2(1, 2)]), PackedVector3Array([Vector3(1, 2, 3)]), PackedColorArray([Color.RED]),
+		[1, "a", [null, {"b": PackedByteArray([7])}]], {"key": "value", 2: [3.5, Vector2i(4, 5)], Vector2i(1, 2): {}},
+		Array([1, 2], TYPE_INT, &"", null), Array(["a"], TYPE_STRING, &"", null), Array([null], TYPE_OBJECT, &"Node", null)]
+	var version: int = Engine.get_version_info().hex
+	if version >= 0x040300:
+		samples.append(str_to_var("PackedVector4Array(1, 2, 3, 4)"))
+	if version >= 0x040400:
+		samples.append(str_to_var("Dictionary[int, String]({1: \"a\", 2: \"b\"})"))
+		samples.append(str_to_var("Dictionary[String, Node]({\"a\": null})"))
+	return samples
+
+
+func _broken_copies(bytes: PackedByteArray) -> Array[PackedByteArray]:
+	var copies: Array[PackedByteArray] = []
+	var step := maxi(1, int(bytes.size() / 48.0))
+	for position: int in range(0, bytes.size(), step):
+		for value: int in [bytes[position] ^ 0x80, bytes[position] ^ 0x01, 0, 0xFF]:
+			var copy := bytes.duplicate()
+			copy[position] = value
+			copies.append(copy)
+	for cut: int in [1, 2, 3, 4, 5]:
+		if cut < bytes.size():
+			copies.append(bytes.slice(0, bytes.size() - cut))
+	var longer := bytes.duplicate()
+	longer.append_array(PackedByteArray([0, 0, 0, 0]))
+	copies.append(longer)
+	return copies
 
 
 func _setup() -> bool:
