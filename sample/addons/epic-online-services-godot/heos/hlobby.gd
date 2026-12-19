@@ -257,7 +257,7 @@ func set_current_member_attribute(key: String, value: Variant, visibility: EOS.L
 ## Returns [code]false[/code] with [code]EOS.Result.InvalidState[/code] in [member last_result] if the local user is not in the lobby, or [code]EOS.Result.InvalidParameters[/code] if [param key] is empty
 func remove_current_member_attribute(key: String) -> bool:
 	var member: HLobbyMember = get_current_member()
-	if not member:
+	if lobby_id == "" or not member:
 		return HUtil._report_result(self, "HLobby.remove_current_member_attribute", EOS.Result.InvalidState)
 	return HUtil._report_result(self, "HLobby.remove_current_member_attribute", _queue_attribute_removal(member._attributes_to_add, member._attributes_to_remove, key, "HLobby.remove_current_member_attribute"))
 
@@ -532,7 +532,7 @@ func _update_async() -> EOS.Result:
 
 func _set_current_member_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility, operation: String) -> EOS.Result:
 	var member: HLobbyMember = get_current_member()
-	if not member:
+	if lobby_id == "" or not member:
 		return EOS.Result.InvalidState
 	return _queue_attribute(member._attributes_to_add, member._attributes_to_remove, key, value, visibility, operation)
 
