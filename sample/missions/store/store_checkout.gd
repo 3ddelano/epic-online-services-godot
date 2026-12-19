@@ -1,6 +1,7 @@
 extends Mission
 
 const NO_ACCOUNT_HINT := "Ecom calls act for an Epic account and this player has none. Sign out and sign in with Dev Auth, Account Portal or Persistent Auth."
+const STORE_SETUP_HINT := "In the Developer Portal, check the product's store setup and make sure the client policy allows Ecom."
 
 var _offers: Array[Dictionary] = []
 var _offer_pick: OptionButton
@@ -63,7 +64,7 @@ func _query_offers() -> void:
 				offers.append(copy_ret.offer)
 	#endregion
 	if not ok(ret):
-		failed("offers", "query_offers failed: %s. %s" % [result_text(ret), NO_ACCOUNT_HINT if not HAuth.has_epic_account() else "This product needs store offers set up in the Developer Portal. You can still read entitlements below."])
+		failed("offers", _query_error("query_offers", ret))
 		skip("checkout", "Skipped: no offers loaded.")
 		return
 	_offers = offers
@@ -115,7 +116,7 @@ func _query_entitlements() -> void:
 				entitlements.append(copy_ret.entitlement)
 	#endregion
 	if not ok(ret):
-		failed("entitlements", "query_entitlements failed: %s.%s" % [result_text(ret), "" if HAuth.has_epic_account() else " " + NO_ACCOUNT_HINT])
+		failed("entitlements", _query_error("query_entitlements", ret))
 		return
 	_entitlements = entitlements
 	_entitlement_table.clear()
@@ -124,6 +125,15 @@ func _query_entitlements() -> void:
 	done("entitlements", "This account owns %d entitlement%s." % [_entitlements.size(), "" if _entitlements.size() == 1 else "s"])
 	if _unredeemed().is_empty():
 		skip("redeem", "Nothing to redeem: every entitlement is already redeemed, or there are none.")
+
+
+func _query_error(operation: String, ret: Dictionary) -> String:
+	var message := "%s failed: %s." % [operation, result_text(ret)]
+	if not HAuth.has_epic_account():
+		return message + " " + NO_ACCOUNT_HINT
+	if ret.get("result_code") in [EOS.Result.AccessDenied, EOS.Result.NotConfigured]:
+		return message + " " + STORE_SETUP_HINT
+	return message
 
 
 func _redeem() -> void:
