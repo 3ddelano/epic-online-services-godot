@@ -28,6 +28,7 @@ var chunk_length_bytes: int = 64 * 1024
 #region Private vars
 
 const _MAX_DEPTH := 64
+const _VarBytes := preload("res://addons/epic-online-services-godot/var_bytes.gd")
 
 var _log := HLog.logger("HStorage")
 
@@ -46,7 +47,7 @@ func save_async(file_name: String, data: Variant) -> bool:
 	var bytes := PackedByteArray()
 	if problem.is_empty():
 		bytes = var_to_bytes(data)
-		if var_to_bytes(bytes_to_var(bytes)) != bytes:
+		if not _can_decode(bytes) or var_to_bytes(bytes_to_var(bytes)) != bytes:
 			problem = "data holds a value that load_async() could not read back"
 	if not problem.is_empty():
 		_log.error("%s failed: %s" % [operation, problem])
@@ -62,7 +63,7 @@ func save_bytes_async(file_name: String, bytes: PackedByteArray) -> bool:
 
 
 ## Loads a value saved with [method save_async] from the local player's cloud file [param file_name].[br]
-## Returns [code]null[/code] on failure: [member last_result] is [code]EOS.Result.NotFound[/code] when the file does not exist and [code]EOS.Result.PlayerDataStorageDataInvalid[/code] when it does not hold a value saved with [method save_async]. A saved [code]null[/code] also returns [code]null[/code], with [member last_result] [code]EOS.Result.Success[/code].[br]
+## Returns [code]null[/code] on failure: [member last_result] is [code]EOS.Result.NotFound[/code] when the file does not exist and [code]EOS.Result.PlayerDataStorageDataInvalid[/code] when it does not hold a value saved with [method save_async]. Such a file is checked before it is decoded, so it doesn't print an engine error. A saved [code]null[/code] also returns [code]null[/code], with [member last_result] [code]EOS.Result.Success[/code].[br]
 ## A missing file is expected (the first time a game runs), so it does not emit [signal HPlatform.operation_failed] and is not logged as an error.[br]
 ## Objects are never decoded.[br]
 ## A second call for the same file while the first is still running fails with [code]EOS.Result.AlreadyPending[/code].
@@ -75,7 +76,7 @@ func load_async(file_name: String) -> Variant:
 		return null
 	var bytes: PackedByteArray = ret.bytes
 	var value: Variant = null
-	if bytes.size() >= 4 and (bytes.decode_u32(0) & 0xFF) < TYPE_MAX:
+	if _can_decode(bytes):
 		value = bytes_to_var(bytes)
 	if var_to_bytes(value) != bytes:
 		HUtil._report_result(self, operation, EOS.Result.PlayerDataStorageDataInvalid)
@@ -220,6 +221,12 @@ func _unsavable_part(value: Variant, path: String, depth: int) -> String:
 				if not problem.is_empty():
 					return problem
 	return ""
+
+
+func _can_decode(bytes: PackedByteArray) -> bool:
+	if _VarBytes.is_value(bytes, _MAX_DEPTH):
+		return true
+	return bytes.size() >= 4 and (bytes.decode_u32(0) & 0xFF) < TYPE_MAX and not _VarBytes.knows_format()
 
 
 func _write_async(file_name: String, bytes: PackedByteArray) -> EOS.Result:

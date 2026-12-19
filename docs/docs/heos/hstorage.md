@@ -112,7 +112,7 @@ func load_async(file_name: String) -> Variant
 
 C#: `HStorage.LoadAsync`
 
-Loads a value saved with [`save_async()`](#save_async) from the local player's cloud file `file_name`.<br /> Returns `null` on failure: [`last_result`](#last_result) is `EOS.Result.NotFound` when the file does not exist and `EOS.Result.PlayerDataStorageDataInvalid` when it does not hold a value saved with [`save_async()`](#save_async). A saved `null` also returns `null`, with [`last_result`](#last_result) `EOS.Result.Success`.<br /> A missing file is expected (the first time a game runs), so it does not emit [`HPlatform.operation_failed`](./hplatform.md#operation_failed) and is not logged as an error.<br /> Objects are never decoded.<br /> A second call for the same file while the first is still running fails with `EOS.Result.AlreadyPending`.
+Loads a value saved with [`save_async()`](#save_async) from the local player's cloud file `file_name`.<br /> Returns `null` on failure: [`last_result`](#last_result) is `EOS.Result.NotFound` when the file does not exist and `EOS.Result.PlayerDataStorageDataInvalid` when it does not hold a value saved with [`save_async()`](#save_async). Such a file is checked before it is decoded, so it doesn't print an engine error. A saved `null` also returns `null`, with [`last_result`](#last_result) `EOS.Result.Success`.<br /> A missing file is expected (the first time a game runs), so it does not emit [`HPlatform.operation_failed`](./hplatform.md#operation_failed) and is not logged as an error.<br /> Objects are never decoded.<br /> A second call for the same file while the first is still running fails with `EOS.Result.AlreadyPending`.
 
 ### load_bytes_async {#load_bytes_async}
 

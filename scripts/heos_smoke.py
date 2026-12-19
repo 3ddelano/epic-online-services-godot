@@ -107,7 +107,8 @@ def parse(lines):
 def main():
     parser = argparse.ArgumentParser(prog="python3 scripts/heos_smoke.py",
                                      description="Call every public heos method before and after a platform setup with dummy credentials and after its release, "
-                                                 "and check its return type, operation_failed and the engine log.")
+                                                 "and check its return type, operation_failed and the engine log, "
+                                                 "and that var_bytes.gd, which HStorage.load_async() uses, accepts saved values and rejects broken ones without an engine error.")
     parser.add_argument("--godot", default=os.environ.get("EOSG_GODOT", "godot4.7"), help="Godot binary matching sample/project.godot")
     parser.add_argument("-v", "--verbose", action="store_true", help="print every case")
     parser.add_argument("--log", type=Path, help="write the full Godot output to this file")
@@ -168,6 +169,14 @@ def main():
     for name in printed:
         if results[("print", name)]:
             failures.append(f"print {name}: {results[('print', name)][0]}")
+        else:
+            counts["passed"] += 1
+    checked = sorted(name for phase, name in results if phase == "var_bytes")
+    if finished and not checked:
+        failures.append("var_bytes: the check of var_bytes.gd did not run")
+    for name in checked:
+        if results[("var_bytes", name)]:
+            failures.append(f"var_bytes {name}: " + "\n    ".join(results[("var_bytes", name)]))
         else:
             counts["passed"] += 1
     for key in stale_entries(manual, names):

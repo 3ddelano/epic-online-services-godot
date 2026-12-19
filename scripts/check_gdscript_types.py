@@ -8,7 +8,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 ADDON = REPO / "sample" / "addons" / "epic-online-services-godot"
-DEFAULT_FILES = sorted((ADDON / "heos").glob("*.gd")) + [ADDON / "runtime.gd", ADDON / "plugin.gd", ADDON / "object_string.gd", ADDON / "local_user.gd"]
+DEFAULT_FILES = sorted((ADDON / "heos").glob("*.gd")) + [ADDON / "runtime.gd", ADDON / "plugin.gd", ADDON / "object_string.gd", ADDON / "local_user.gd", ADDON / "var_bytes.gd"]
 DEFAULT_FILES += sorted((REPO / "tests" / "e2e").rglob("*.gd"))
 
 STRING = re.compile(r'"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'')
