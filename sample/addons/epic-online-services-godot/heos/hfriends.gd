@@ -5,7 +5,8 @@ extends Node
 
 ## Emitted when the local user's friend list changes: a friend request is sent or received, accepted or rejected, or a friend is removed.[br]
 ## [param epic_account_id] is the other user. [param previous_status] and [param current_status] tell what changed, for example [code]EOS.Friends.FriendsStatus.InviteReceived[/code] for a new friend request, or [code]Friends[/code] to [code]NotFriends[/code] for a removed friend.[br]
-## [member friends] is already updated when it is emitted
+## [member friends] is already updated when it is emitted.[br]
+## Within a few seconds of a login, EOS sometimes reports a friend as removed and, about half a second later, as a friend again. This is emitted for both changes, so wait a moment before acting on a removal, for example before taking the friend off the screen
 signal friends_updated(epic_account_id: String, previous_status: EOS.Friends.FriendsStatus, current_status: EOS.Friends.FriendsStatus)
 
 #endregion
@@ -42,7 +43,8 @@ func _ready() -> void:
 
 ## Returns the user's friends as an [Array] of [HUserInfo], in the SDK's friend order, and stores it in [member friends]. Returns an empty [Array] on failure.[br]
 ## The list also has the friend requests the user sent or received: [member HUserInfo.friend_status] is [code]Friends[/code] for a friend, and [code]InviteSent[/code] or [code]InviteReceived[/code] for a request. [method HUserInfo.is_friend] checks for a friend.[br]
-## The user info of all friends is queried at the same time. A friend whose user info can't be queried is left out.
+## The user info of all friends is queried at the same time. A friend whose user info can't be queried is left out.[br]
+## A list read while EOS reports a friend as removed for a moment after a login (see [signal friends_updated]) doesn't have that friend, and [signal friends_updated] is emitted when the friend is back.
 func get_friends_async() -> Array[HUserInfo]:
 	if not HUtil._check_ready(self, "HFriends.get_friends_async", HUtil._NEEDS_EPIC_ACCOUNT):
 		return []

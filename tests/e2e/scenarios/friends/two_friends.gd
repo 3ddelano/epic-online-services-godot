@@ -24,15 +24,25 @@ func _play(other: String) -> void:
 		return
 	var other_name: String = account.name
 	leaves_private(other_name)
-	var changes := {"count": 0}
-	HFriends.friends_updated.connect(func(_id: String, _previous: EOS.Friends.FriendsStatus, _current: EOS.Friends.FriendsStatus) -> void: changes.count += 1)
+	var changes := {"count": 0, "other": EOS.Friends.FriendsStatus.Friends}
+	HFriends.friends_updated.connect(func(id: String, _previous: EOS.Friends.FriendsStatus, current: EOS.Friends.FriendsStatus) -> void:
+		changes.count += 1
+		if id == other_id:
+			changes.other = current
+	)
 
-	when("%s reads its friends list" % role)
-	var friends: Array[HUserInfo] = await HFriends.get_friends_async()
-	then_done("get_friends_async reports no failure", HFriends.last_result == EOS.Result.Success, HFriends)
-	var entries: Array[HUserInfo] = friends.filter(func(friend: HUserInfo) -> bool: return friend.user_id == other_id)
-	if not then_equal("the list has %s once" % other, entries.size(), 1):
+	when("%s reads its friends list, again while EOS reports %s as removed for a moment after the login" % [role, other])
+	var read := {"friends": [] as Array[HUserInfo], "failed": false}
+	var lists_other := func() -> bool:
+		read.friends = await HFriends.get_friends_async()
+		read.failed = read.failed or HFriends.last_result != EOS.Result.Success
+		return read.friends.any(func(friend: HUserInfo) -> bool: return friend.user_id == other_id)
+	if not await then_eventually("the list has %s" % other, lists_other, 10.0):
 		return
+	then("get_friends_async reported no failure on any read", not read.failed, result_of(HFriends))
+	var friends: Array[HUserInfo] = read.friends
+	var entries: Array[HUserInfo] = friends.filter(func(friend: HUserInfo) -> bool: return friend.user_id == other_id)
+	then_equal("%s is in it once" % other, entries.size(), 1)
 	var friend: HUserInfo = entries[0]
 	then("as a friend, not a pending request", friend.is_friend() and friend.friend_status == EOS.Friends.FriendsStatus.Friends)
 	then("with the display name %s signed in with" % other, friend.display_name == other_name and friend.display_name_sanitized != "")
@@ -64,6 +74,6 @@ func _play(other: String) -> void:
 	when("a game builds an HUserInfo from a low-level Dictionary")
 	var built: HUserInfo = HUserInfo.from_user_info({"user_id": other_id, "display_name": other_name, "country": "IN"})
 	then("from_user_info fills the fields it has and leaves the others empty", built.user_id == other_id and built.display_name == other_name and built.country == "IN" and built.nickname == "" and not built.is_friend())
-	then_equal("friends_updated was not emitted, since nothing changed", changes.count, 0)
+	await then_eventually("friends_updated leaves %s a friend, since nothing changed for good" % other, func() -> bool: return changes.other == EOS.Friends.FriendsStatus.Friends, 5.0, "%d updates" % changes.count)
 	publish(role + "_done")
 	await receive(other + "_done")
