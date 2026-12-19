@@ -2,7 +2,7 @@ extends "../../scenario.gd"
 
 const TITLE := "A started session without join in progress is hidden and closed to new players until it ends"
 const PLAYERS := {"host": "device", "guest": "device"}
-const COVERS := ["HSessions.create_session_async", "HSession.start_async", "HSession.end_async", "HSession.register_players_async", "HSession.unregister_players_async", "HSessions.search_by_bucket_id_async", "HSessions.search_by_session_id_async", "HSessions.join_async", "HSession.leave_async"]
+const COVERS := ["HSessions.create_session_async", "HSession.start_async", "HSession.end_async", "HSession.register_players_async", "HSession.unregister_players_async", "HSession.refresh_async", "HSessions.search_by_bucket_id_async", "HSessions.search_by_session_id_async", "HSessions.join_async", "HSession.leave_async"]
 const SESSION_NAME := "E2EProgress"
 const STRANGER := "0123456789abcdef0123456789abcdef"
 
@@ -29,6 +29,8 @@ func host() -> void:
 	when("the host registers another player after the start")
 	then_failed("register_players_async fails with SessionsSessionInProgress", not await session.register_players_async(PackedStringArray([STRANGER])), session, "HSession.register_players_async", EOS.Result.SessionsSessionInProgress)
 	then_equal("the rejected call registered nobody", session.registered_players.size(), 1)
+	then_done("the host refreshes the session", await session.refresh_async(), session)
+	then_equal("the rejected registration took no slot", session.open_slots, 1)
 	then_failed("an empty list fails with InvalidParameters", not await session.register_players_async(PackedStringArray()), session, "HSession.register_players_async", EOS.Result.InvalidParameters)
 	then_failed("an id that is not a product user id fails with InvalidParameters", not await session.register_players_async(PackedStringArray(["guest"])), session, "HSession.register_players_async", EOS.Result.InvalidParameters)
 	publish("started")
@@ -46,12 +48,12 @@ func host() -> void:
 	var guest_id: String = await receive_text("guest_id")
 	then_done("registering the guest returns true", await session.register_players_async(PackedStringArray([guest_id])), session)
 	then_equal("both players are registered", session.registered_players.size(), 2)
-	known_issue(709, "no slot is open", session.open_slots == 0, "%d open" % session.open_slots)
+	then_equal("no slot is open", session.open_slots, 0)
 	then_failed("registering a third player fails with SessionsTooManyPlayers", not await session.register_players_async(PackedStringArray([STRANGER])), session, "HSession.register_players_async", EOS.Result.SessionsTooManyPlayers)
 	then_done("unregistering a player who was not registered returns true", await session.unregister_players_async(PackedStringArray([STRANGER])), session)
 	then_done("unregistering both players returns true", await session.unregister_players_async(PackedStringArray([guest_id, HAuth.product_user_id])), session)
 	then("nobody is registered", session.registered_players.is_empty())
-	known_issue(709, "both slots are open", session.open_slots == 2, "%d open" % session.open_slots)
+	then_equal("both slots are open", session.open_slots, 2)
 	publish("host_done")
 
 
@@ -73,6 +75,7 @@ func guest() -> void:
 		return by_id.found != null
 	if not await then_eventually("a search by its id still does", id_search, 40.0):
 		return
+	then_equal("the search result shows one slot open", by_id.found.open_slots, 1)
 
 	when("the guest, who was not registered before the start, joins it")
 	var refused: HSession = await HSessions.join_async(by_id.found, SESSION_NAME)
