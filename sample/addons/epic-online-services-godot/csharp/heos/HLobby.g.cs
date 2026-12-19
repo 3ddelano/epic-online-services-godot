@@ -135,7 +135,7 @@ public sealed partial class HLobby : HObject
     public string RtcRoomName => Native.Get("rtc_room_name").AsString();
 
     /// <summary>
-    /// Read-only. Whether the local user is connected to the lobby's voice chat room
+    /// Read-only. Whether the local user is connected to the lobby's voice chat room. The data channel can take longer to open. See <see cref="RtcSendData"/>.
     /// </summary>
     public bool RtcRoomConnected => Native.Get("rtc_room_connected").AsBool();
 
@@ -255,12 +255,12 @@ public sealed partial class HLobby : HObject
     public async Task<bool> InviteAsync(string productUserId) => (await Heos.Await(Native, Native.Call("invite_async", productUserId))).AsBool();
 
     /// <summary>
-    /// Send data as a Variant to all users in the lobby's RTC data channel. The value is encoded with <c>@GlobalScope.var_to_bytes()</c>, which adds a few bytes and does not encode objects, and the encoded message can have at most <see cref="RtcDataMaxSizeBytes"/> bytes: a larger one fails with <see cref="EOSG.Result.InvalidParameters"/> and is not sent. Use <see cref="RtcSendDataRaw"/> to encode the data yourself.
+    /// Send data as a Variant to all users in the lobby's RTC data channel. Just after joining, the data channel can still be opening even when <see cref="RtcRoomConnected"/> is <c>true</c>. If the first send returns <c>false</c> with <see cref="EOSG.Result.UnexpectedError"/>, wait briefly and retry with a time limit. The value is encoded with <c>@GlobalScope.var_to_bytes()</c>, which adds a few bytes and does not encode objects, and the encoded message can have at most <see cref="RtcDataMaxSizeBytes"/> bytes: a larger one fails with <see cref="EOSG.Result.InvalidParameters"/> and is not sent. Use <see cref="RtcSendDataRaw"/> to encode the data yourself.
     /// </summary>
     public bool RtcSendData(Variant data) => Native.Call("rtc_send_data", data).AsBool();
 
     /// <summary>
-    /// Send raw bytes as PackedByteArray to all users in the lobby's RTC data channel. <paramref name="data"/> can have at most <see cref="RtcDataMaxSizeBytes"/> bytes: a larger message fails with <see cref="EOSG.Result.InvalidParameters"/> and is not sent.
+    /// Send raw bytes as PackedByteArray to all users in the lobby's RTC data channel. Like <see cref="RtcSendData"/>, the first send can fail with <see cref="EOSG.Result.UnexpectedError"/> while the data channel opens. Wait briefly and retry with a time limit. <paramref name="data"/> can have at most <see cref="RtcDataMaxSizeBytes"/> bytes: a larger message fails with <see cref="EOSG.Result.InvalidParameters"/> and is not sent.
     /// </summary>
     public bool RtcSendDataRaw(byte[] data) => Native.Call("rtc_send_data_raw", data).AsBool();
 }

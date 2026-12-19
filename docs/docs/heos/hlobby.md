@@ -301,7 +301,7 @@ var rtc_room_connected: bool
 
 C#: `HLobby.RtcRoomConnected`
 
-Read-only. Whether the local user is connected to the lobby's voice chat room
+Read-only. Whether the local user is connected to the lobby's voice chat room. The data channel can take longer to open. See [`rtc_send_data()`](#rtc_send_data).
 
 ### allow_join_by_id {#allow_join_by_id}
 
@@ -551,7 +551,7 @@ func rtc_send_data(data: Variant) -> bool
 
 C#: `HLobby.RtcSendData`
 
-Send data as a Variant to all users in the lobby's RTC data channel. The value is encoded with `@GlobalScope.var_to_bytes()`, which adds a few bytes and does not encode objects, and the encoded message can have at most [`RTC_DATA_MAX_SIZE_BYTES`](#RTC_DATA_MAX_SIZE_BYTES) bytes: a larger one fails with [`EOS.Result.InvalidParameters`](../api/enums.md#result) and is not sent. Use [`rtc_send_data_raw()`](#rtc_send_data_raw) to encode the data yourself.
+Send data as a Variant to all users in the lobby's RTC data channel. Just after joining, the data channel can still be opening even when [`rtc_room_connected`](#rtc_room_connected) is `true`. If the first send returns `false` with [`EOS.Result.UnexpectedError`](../api/enums.md#result), wait briefly and retry with a time limit. The value is encoded with `@GlobalScope.var_to_bytes()`, which adds a few bytes and does not encode objects, and the encoded message can have at most [`RTC_DATA_MAX_SIZE_BYTES`](#RTC_DATA_MAX_SIZE_BYTES) bytes: a larger one fails with [`EOS.Result.InvalidParameters`](../api/enums.md#result) and is not sent. Use [`rtc_send_data_raw()`](#rtc_send_data_raw) to encode the data yourself.
 
 ### rtc_send_data_raw {#rtc_send_data_raw}
 
@@ -561,7 +561,7 @@ func rtc_send_data_raw(data: PackedByteArray) -> bool
 
 C#: `HLobby.RtcSendDataRaw`
 
-Send raw bytes as PackedByteArray to all users in the lobby's RTC data channel. `data` can have at most [`RTC_DATA_MAX_SIZE_BYTES`](#RTC_DATA_MAX_SIZE_BYTES) bytes: a larger message fails with [`EOS.Result.InvalidParameters`](../api/enums.md#result) and is not sent.
+Send raw bytes as PackedByteArray to all users in the lobby's RTC data channel. Like [`rtc_send_data()`](#rtc_send_data), the first send can fail with [`EOS.Result.UnexpectedError`](../api/enums.md#result) while the data channel opens. Wait briefly and retry with a time limit. `data` can have at most [`RTC_DATA_MAX_SIZE_BYTES`](#RTC_DATA_MAX_SIZE_BYTES) bytes: a larger message fails with [`EOS.Result.InvalidParameters`](../api/enums.md#result) and is not sent.
 
 ### is_valid <span className="badge badge--warning">Deprecated</span> {#is_valid}
 
