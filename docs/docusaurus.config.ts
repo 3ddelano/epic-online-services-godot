@@ -9,6 +9,7 @@ import {
 } from "./src/release";
 
 const GENERATED_DOCS = /^(api\/|heos\/|api-reference\.md$|heos-reference\.md$)/;
+const copyrightYear = new Date().getFullYear();
 
 const config: Config = {
   title: "Epic Online Services Godot",
@@ -23,6 +24,7 @@ const config: Config = {
   deploymentBranch: "gh-pages",
 
   trailingSlash: false,
+  customFields: { copyrightYear },
 
   onBrokenLinks: "throw",
   onBrokenAnchors: "throw",
@@ -132,7 +134,7 @@ const config: Config = {
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} Delano Lourenco`,
+      copyright: `Copyright © ${copyrightYear} Delano Lourenco`,
     },
     prism: {
       theme: prismThemes.github,
@@ -140,8 +142,6 @@ const config: Config = {
       additionalLanguages: ["gdscript", "gradle", "java"],
     },
   } satisfies Preset.ThemeConfig,
-
-  plugins: ["./src/plugins/tailwind-config.ts"],
 
   themes: [
     [

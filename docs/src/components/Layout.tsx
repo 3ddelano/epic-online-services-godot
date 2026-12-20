@@ -1,3 +1,4 @@
+import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import { useState } from "react";
 
 const NAV_LINKS = [
@@ -81,6 +82,7 @@ export function NavBar() {
           className="sm:hidden p-2 -mr-2"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           aria-label="Toggle menu"
+          aria-expanded={isMobileMenuOpen}
         >
           <svg
             className="w-6 h-6 text-white"
@@ -133,6 +135,8 @@ export function NavBar() {
 }
 
 export function Footer() {
+  const { siteConfig } = useDocusaurusContext();
+
   return (
     <footer className="bg-[#030712] border-t border-white/5 pt-12 pb-8">
       <div className="container px-6">
@@ -159,7 +163,7 @@ export function Footer() {
         </div>
 
         <p className="text-gray-500 text-sm">
-          Copyright &copy; {new Date().getFullYear()}{" "}
+          Copyright &copy; {siteConfig.customFields.copyrightYear as number}{" "}
           <a
             href="https://github.com/3ddelano"
             target="_blank"

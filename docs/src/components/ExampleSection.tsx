@@ -8,11 +8,11 @@ func _ready() -> void:
     # Setup HEOS Logs
     HLog.log_level = HLog.LogLevel.INFO
 
-    var init_opts = EOS.Platform.InitializeOptions.new()
+    var init_opts := EOS.Platform.InitializeOptions.new()
     init_opts.product_name = "PRODUCT_NAME_HERE"
     init_opts.product_version = "PRODUCT_VERSION_HERE"
 
-    var create_opts = EOS.Platform.CreateOptions.new()
+    var create_opts := EOS.Platform.CreateOptions.new()
     create_opts.product_id = "PRODUCT_ID_HERE"
     create_opts.sandbox_id = "SANDBOX_ID_HERE"
     create_opts.deployment_id = "DEPLOYMENT_ID_HERE"
@@ -26,9 +26,8 @@ func _ready() -> void:
         create_opts.flags = EOS.Platform.PlatformFlags.WindowsEnableOverlayOpengl
 
     # Initialize the SDK
-    var init_res := await HPlatform.initialize_async(init_opts)
-    if not EOS.is_success(init_res):
-        printerr("Failed to initialize EOS SDK: ", EOS.result_str(init_res))
+    if not await HPlatform.initialize_async(init_opts):
+        printerr("Failed to initialize EOS SDK: ", EOS.result_str(HPlatform.last_result))
         return
 
     # Create platform
@@ -39,8 +38,7 @@ func _ready() -> void:
 
     # Setup Logs from EOS
     HPlatform.log_msg.connect(_on_eos_log_msg)
-    var log_res := HPlatform.set_eos_log_level(EOS.Logging.LogCategory.AllCategories, EOS.Logging.LogLevel.Info)
-    if not EOS.is_success(log_res):
+    if not HPlatform.set_eos_log_level(EOS.Logging.LogCategory.AllCategories, EOS.Logging.LogLevel.Info):
         printerr("Failed to set logging level")
         return
 
