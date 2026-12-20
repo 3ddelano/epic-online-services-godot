@@ -20,7 +20,9 @@ const MAIN_SYSTEMS = [
         ></path>
       </svg>
     ),
-    color: "blue",
+    cardClass: "border-blue-500/20 hover:border-blue-500/40 hover:shadow-blue-500/5",
+    tintClass: "bg-blue-500/10",
+    textClass: "text-blue-400",
   },
   {
     title: "GDExtension EOS",
@@ -55,7 +57,9 @@ const MAIN_SYSTEMS = [
         ></path>
       </svg>
     ),
-    color: "purple",
+    cardClass: "border-purple-500/20 hover:border-purple-500/40 hover:shadow-purple-500/5",
+    tintClass: "bg-purple-500/10",
+    textClass: "text-purple-400",
   },
 ];
 
@@ -73,15 +77,10 @@ export function MainSystemsSection() {
           {MAIN_SYSTEMS.map((system, i) => (
             <div
               key={i}
-              className={`glass rounded-2xl p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-${system.color}-500/5 border-${system.color}-500/20 hover:border-${system.color}-500/40`}
-              style={{
-                borderColor: `rgba(${
-                  system.color === "blue" ? "59,130,246" : "168,85,247"
-                },0.2)`,
-              }}
+              className={`bg-(--glass-bg) backdrop-blur-md border rounded-2xl p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${system.cardClass}`}
             >
               <div
-                className={`mb-5 w-12 h-12 rounded-xl bg-${system.color}-500/10 flex items-center justify-center`}
+                className={`mb-5 w-12 h-12 rounded-xl ${system.tintClass} flex items-center justify-center`}
               >
                 {system.icon}
               </div>
@@ -89,7 +88,7 @@ export function MainSystemsSection() {
                 {system.title}
               </h3>
               <span
-                className={`inline-block mb-4 text-xs font-bold uppercase tracking-widest text-${system.color}-400 bg-${system.color}-500/10 px-3 py-1 rounded-full`}
+                className={`inline-block mb-4 text-xs font-bold uppercase tracking-widest ${system.textClass} ${system.tintClass} px-3 py-1 rounded-full`}
               >
                 {system.tag}
               </span>
@@ -99,7 +98,7 @@ export function MainSystemsSection() {
               {system.link && (
                 <a
                   href={system.link}
-                  className={`inline-flex items-center text-${system.color}-400 hover:text-${system.color}-300 font-semibold text-sm no-underline transition-colors`}
+                  className="inline-flex items-center text-blue-400 hover:text-blue-300 font-semibold text-sm no-underline transition-colors"
                 >
                   Learn more
                   <svg
