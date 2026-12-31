@@ -172,6 +172,23 @@ jobs:
           scons target='${{ matrix.target }}' platform='${{ matrix.platform }}' arch='${{ matrix.arch }}' dev_build='${{ matrix.dev_build }}'
           find "$SCONS_CACHE" -mindepth 2 -type f ! -newer .scons-cache-start -delete
 
+      - name: (Android) Check the editor's EOS SDK dependency
+        if: ${{ matrix.platform == 'android' }}
+        shell: python
+        run: |
+          import configparser, json, zipfile
+          from pathlib import Path
+
+          addon = Path("sample/addons/epic-online-services-godot")
+          config = configparser.ConfigParser()
+          config.read(addon / "eosg.gdextension")
+          arch = "${{ matrix.arch }}"
+          abi = "arm64-v8a" if arch == "arm64" else arch
+          [library] = json.loads(config["dependencies"][f"android.editor.{arch}"])
+          with zipfile.ZipFile(addon / "bin/android/eossdk-StaticSTDC-release.aar") as aar:
+              if (addon / library).read_bytes() != aar.read(f"jni/{abi}/libEOSSDK.so"):
+                  raise SystemExit(f"{library} does not match the EOS SDK for {abi}")
+
       - name: (macOS) Check minimum macOS version and signature
         shell: sh
         if: ${{ matrix.platform == 'macos' }}

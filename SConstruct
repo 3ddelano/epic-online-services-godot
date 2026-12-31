@@ -6,6 +6,7 @@ import plistlib
 import re
 import shutil
 import subprocess
+import zipfile
 
 ARGUMENTS.setdefault("ios_min_version", "15.0")
 ARGUMENTS.setdefault("macos_deployment_target", "10.13")
@@ -66,28 +67,13 @@ def write_framework_info_plist(framework_folder, name):
 			"LSMinimumSystemVersion": genv["macos_deployment_target"],
 		}, plist_file)
 
-def extract_eos_android_libraries():
-	libs_path = eos_sdk_folder + "Bin/Android/static-stdc++/libs/"
+def extract_eos_android_library(abi):
 	aar_file = eos_sdk_folder + "Bin/Android/static-stdc++/aar/eossdk-StaticSTDC-release.aar"
-	zip_file = libs_path + "eos-sdk.zip"
-	
-	shutil.rmtree(libs_path, ignore_errors=True)
-	
-	copy_file(aar_file, zip_file)
-	
-	copy_file(aar_file, plugin_bin_folder + "/android/eossdk-StaticSTDC-release.aar")
-	
-	if not os.path.exists(libs_path + "extracted"):
-		os.makedirs(libs_path + "extracted")
-
-	shutil.unpack_archive(zip_file, libs_path + "extracted")
-
-	for folder in os.listdir(libs_path + "extracted/jni"):
-		shutil.copytree(libs_path + "extracted/jni/" + folder, libs_path + folder)
-	
-	shutil.rmtree(libs_path + "extracted", ignore_errors=True)
-	
-	os.remove(zip_file)
+	android_bin = plugin_bin_folder + "/android"
+	copy_file(aar_file, android_bin + "/" + os.path.basename(aar_file))
+	with zipfile.ZipFile(aar_file) as aar:
+		library = aar.extract(f"jni/{abi}/libEOSSDK.so", android_bin)
+	return os.path.dirname(library)
 
 
 genv = env
@@ -153,13 +139,8 @@ elif env["platform"] == "ios":
 	
 
 elif env["platform"] == "android":
-	eos_android_arch = "arm64-v8a"
-	if env["arch"] == "x86_64":
-		eos_android_arch = "x86_64"
-		
-	extract_eos_android_libraries()
-	
-	env.Append(LIBPATH=[eos_sdk_folder + "Bin/Android/static-stdc++/libs/" + eos_android_arch + "/"]) 
+	abi = "arm64-v8a" if env["arch"] == "arm64" else env["arch"]
+	env.Append(LIBPATH=[extract_eos_android_library(abi)])
 	env.Append(LIBS=["EOSSDK"])
 	# Google Play requires 16 KB page-size support (default since NDK r28; explicit for safety)
 	env.Append(LINKFLAGS=["-Wl,-z,max-page-size=16384", "-Wl,-z,common-page-size=16384"])

@@ -182,7 +182,11 @@ In the above `.ini` file, the `APPLICATION_PATH_HERE` can either be the path to 
 
 ## Initialization on Android
 
-The plugin supports Android on Godot 4.5 or newer. To export for Android:
+The plugin supports Android on Godot 4.5 or newer. You can open a project in the **Godot Android editor** and edit scripts that use EOSG without installing a build template.
+
+To use EOS on the device, run a **Gradle export**. The editor's Play button runs the game inside the editor app, which lacks the Java code that calls `EOSSDK.init`. In that app, initializing EOS returns `EOS.Result.AndroidJavaVMNotStored`.
+
+To export for Android:
 
 1. In Godot, use **Project > Install Android Build Template**. This creates the Gradle project in `res://android/build`.
 2. In **Project > Export**, add an Android preset. Under **Epic Online Services**, set **Client ID** to your product's Client ID from the [EOS Developer Portal](https://dev.epicgames.com/portal).
