@@ -219,6 +219,9 @@ func _setup_eos_async(p_creds: HCredentials) -> EOS.Result:
 func _initialize_async(opts: EOS.Platform.InitializeOptions) -> EOS.Result:
 	_log.debug("Initializing EOS SDK")
 	var res: EOS.Result = EOS.Platform.PlatformInterface.initialize(opts)
+	if res == EOS.Result.AndroidJavaVMNotStored and OS.has_feature("editor"):
+		_log.error("The Godot Android editor lacks the EOS Java plugin. Export the project with Gradle to run EOS on the device.")
+		return res
 	
 	var retry_count: int = INITIALIZE_RETRY_COUNT
 	while not (EOS.is_success(res) or res == EOS.Result.AlreadyConfigured or res in _PERMANENT_INITIALIZE_ERRORS) and retry_count > 0:

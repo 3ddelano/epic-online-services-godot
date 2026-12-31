@@ -28,3 +28,5 @@ windows.debug.x86_64 = {"bin/windows/EOSSDK-Win64-Shipping.dll": "", "bin/window
 windows.release.x86_64 = {"bin/windows/EOSSDK-Win64-Shipping.dll": "", "bin/windows/x64/xaudio2_9redist.dll": ""}
 ios.debug = {"bin/ios/libgodot-cpp.ios.template_debug.xcframework": "", "bin/ios/EOSSDK.xcframework": ""}
 ios.release = {"bin/ios/libgodot-cpp.ios.template_release.xcframework": "", "bin/ios/EOSSDK.xcframework": ""}
+android.editor.arm64 = {"bin/android/jni/arm64-v8a/libEOSSDK.so": ""}
+android.editor.x86_64 = {"bin/android/jni/x86_64/libEOSSDK.so": ""}
